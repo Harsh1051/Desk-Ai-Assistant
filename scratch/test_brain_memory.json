@@ -1,0 +1,42 @@
+{
+  "version": "2.0",
+  "last_updated": "2026-08-19 23:39:57.094804",
+  "memory_stats": {
+    "total_learned": 2,
+    "user_taught": 2,
+    "auto_scraped": 1,
+    "hits": 3
+  },
+  "learned_knowledge": {
+    "antigravity": {
+      "topic": "Antigravity",
+      "answer": "Antigravity is an advanced agentic coding environment developed by Google DeepMind.",
+      "answer_hi": "Antigravity an advanced agentic coding environment developed by Google DeepMind है।",
+      "keywords": [
+        "antigravity"
+      ],
+      "source": "User Instruction",
+      "learned_at": "2026-08-19 23:39:56",
+      "confidence": 1.0,
+      "hits": 1
+    },
+    "quantum computing": {
+      "topic": "Quantum computing",
+      "answer": "A quantum computer is a computer that represents and processes information using quantum states.  Quantum computations exploit phenomena such as superposition, interference, and entanglement.",
+      "keywords": [
+        "quantum",
+        "computing"
+      ],
+      "source": "Autonomous Web Intelligence",
+      "learned_at": "2026-08-19 23:39:57",
+      "confidence": 0.95,
+      "hits": 2
+    }
+  },
+  "user_facts": {
+    "user_name": {
+      "fact": "Harsh",
+      "learned_at": "2026-08-19 23:39:56"
+    }
+  }
+}

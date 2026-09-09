@@ -1,0 +1,410 @@
+{
+  "version": "2.0",
+  "last_updated": "2026-08-21 21:10:30.708181",
+  "memory_stats": {
+    "total_learned": 3,
+    "user_taught": 1,
+    "auto_scraped": 3,
+    "hits": 2
+  },
+  "learned_knowledge": {
+    "टेल मी अबाउटयोरसेल्फ": {
+      "topic": "टेल मी अबाउटयोरसेल्फ",
+      "answer": "Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube.",
+      "keywords": [
+        "टेल",
+        "अबाउटयोरसेल्फ"
+      ],
+      "source": "Autonomous Web Intelligence",
+      "learned_at": "2026-08-20 00:06:19",
+      "confidence": 0.94,
+      "hits": 1
+    },
+    "कोई बढ़िया म्यूजिक चलाओ यार": {
+      "topic": "कोई बढ़िया म्यूजिक चलाओ यार",
+      "answer": "Hindi Gana | हिंदी गाना | Filmi Gaane | हिंदी सॉन्ग | Mp3 Gana | सदाबहार गाने | पुराने ...",
+      "keywords": [
+        "कोई",
+        "बढ़िया",
+        "म्यूजिक",
+        "चलाओ",
+        "यार"
+      ],
+      "source": "Autonomous Web Intelligence",
+      "learned_at": "2026-08-20 21:43:39",
+      "confidence": 0.94,
+      "hits": 1
+    },
+    "mujhe india ke abr eme btao": {
+      "topic": "Mujhe India Ke Abr Eme Btao",
+      "answer": "वर्तमान में भारत में 28 राज्य और 8 केंद्र शासित प्रदेश हैं। प्रत्येक राज्य ...",
+      "keywords": [
+        "mujhe",
+        "india",
+        "abr",
+        "eme",
+        "btao"
+      ],
+      "source": "Autonomous Web Intelligence",
+      "learned_at": "2026-08-21 21:10:17",
+      "confidence": 0.94,
+      "hits": 2
+    }
+  },
+  "user_facts": {
+    "user_name": {
+      "fact": "Harsh",
+      "statement": "Your name is Harsh.",
+      "statement_hi": "आपका नाम Harsh है।",
+      "keywords": [
+        "name",
+        "naam",
+        "नाम"
+      ],
+      "learned_at": "2026-08-19 23:44:30"
+    }
+  },
+  "music_taste": {
+    "total_listened": 139,
+    "favorite_artists": {
+      "Sony Music India": 19,
+      "TheGoodVibe": 3,
+      "CUMBIAS VIEJITAS": 2,
+      "Rehaan Records": 13,
+      "Settle": 9,
+      "Arijit Singh": 1,
+      "KRSNA": 6,
+      "test": 1,
+      "Live Hanuman Bhajan Sonotek": 2,
+      "Yellow Brick Cinema - Relaxing Music": 2,
+      "Tips Official": 5,
+      "Dard Bhare Songs": 2,
+      "SuperHit Gaane": 2,
+      "Neeraj PBH Collection": 3,
+      "T-Series": 12,
+      "Adele": 11,
+      "SAM Mashup": 3,
+      "uttam kewat": 2,
+      "ABC Hindi - Acche Bache Channel": 2,
+      "MiniMelodiesVEVO": 3,
+      "Sia": 2,
+      "Dynamic Deep House": 2,
+      "Bolly Archive": 2,
+      "The Japanese Town": 2,
+      "Speed Records": 5,
+      "P ι ε l • ς α η ε l α...🌷💕": 3,
+      "Vera Blue": 4,
+      "Justin Bieber": 3,
+      "Diljit Dosanjh": 5,
+      "Good Vibes": 3,
+      "Local Audio Vault": 2,
+      "Grow Music": 3
+    },
+    "favorite_genres": {
+      "bollywood": 22,
+      "romantic": 26,
+      "punjabi": 23,
+      "lofi": 15,
+      "rap": 15,
+      "devotional": 5,
+      "sad": 2,
+      "party": 3,
+      "pop": 3
+    },
+    "recent_tracks": [
+      {
+        "title": "New Song 2026",
+        "artist": "Grow Music ",
+        "query": "best melody romantic song",
+        "genres": [
+          "romantic"
+        ],
+        "played_at": "2026-08-21 20:59:54"
+      },
+      {
+        "title": "Offline Track 1",
+        "artist": "Local Audio Vault",
+        "query": "lofi chill beats",
+        "genres": [
+          "lofi"
+        ],
+        "played_at": "2026-08-21 20:59:38"
+      },
+      {
+        "title": "The Humma Song – OK Jaanu",
+        "artist": "Sony Music India",
+        "query": "Sony Music India best hits",
+        "genres": [],
+        "played_at": "2026-08-21 20:59:36"
+      },
+      {
+        "title": "Piya Ghar Aaya- Homecoming",
+        "artist": "Sony Music India",
+        "query": "Sony Music India hit track",
+        "genres": [],
+        "played_at": "2026-08-21 20:59:36"
+      },
+      {
+        "title": "Vera Blue - Settle",
+        "artist": "Vera Blue",
+        "query": "Settle songs",
+        "genres": [],
+        "played_at": "2026-08-21 20:59:32"
+      },
+      {
+        "title": "Boom Shaka",
+        "artist": "KRSNA",
+        "query": "best rap song",
+        "genres": [
+          "rap"
+        ],
+        "played_at": "2026-08-21 20:59:24"
+      },
+      {
+        "title": "Adele - Rolling in the Deep",
+        "artist": "Adele",
+        "query": "Adele songs",
+        "genres": [],
+        "played_at": "2026-08-21 20:59:20"
+      },
+      {
+        "title": "Top 30 Romantic Hindi Songs",
+        "artist": "Sony Music India",
+        "query": "bollywood melodious hit song",
+        "genres": [
+          "bollywood",
+          "romantic"
+        ],
+        "played_at": "2026-08-21 20:47:37"
+      },
+      {
+        "title": "Back To Back Hits 2024",
+        "artist": "Speed Records",
+        "query": "top punjabi hit song",
+        "genres": [
+          "punjabi"
+        ],
+        "played_at": "2026-08-21 20:47:30"
+      },
+      {
+        "title": "Good mood😎Positive songs to start your day - Tiktok Trending Songs 2023 #2",
+        "artist": "Good Vibes",
+        "query": "trending global hit song",
+        "genres": [],
+        "played_at": "2026-08-21 16:32:26"
+      },
+      {
+        "title": "Diljit Dosanjh - G.O.A.T.",
+        "artist": "Diljit Dosanjh",
+        "query": "Diljit Dosanjh songs",
+        "genres": [
+          "punjabi",
+          "romantic"
+        ],
+        "played_at": "2026-08-21 16:28:24"
+      },
+      {
+        "title": "For A Reason Karan Aujla",
+        "artist": "Rehaan Records",
+        "query": "Rehaan Records best hits",
+        "genres": [
+          "punjabi"
+        ],
+        "played_at": "2026-08-21 16:28:12"
+      },
+      {
+        "title": "Justin Bieber - Ghost",
+        "artist": "Justin Bieber",
+        "query": "Settle best hits",
+        "genres": [
+          "pop"
+        ],
+        "played_at": "2026-08-21 16:24:11"
+      },
+      {
+        "title": "Chill Lofi Mix [chill lo-fi hip hop beats]",
+        "artist": "Settle",
+        "query": "lofi chill relax song",
+        "genres": [
+          "lofi",
+          "rap"
+        ],
+        "played_at": "2026-08-21 16:24:05"
+      },
+      {
+        "title": "Toh Phir Aao - New Version",
+        "artist": "Sony Music India",
+        "query": "Sony Music India songs",
+        "genres": [],
+        "played_at": "2026-08-21 16:15:09"
+      },
+      {
+        "title": "Jeene Laga Hoon Lyrical - Ramaiya Vastavaiya",
+        "artist": "Tips Official",
+        "query": "best bollywood song",
+        "genres": [
+          "bollywood",
+          "devotional"
+        ],
+        "played_at": "2026-08-21 16:10:56"
+      },
+      {
+        "title": "KHAIRIYAT (BONUS TRACK)",
+        "artist": "T-Series",
+        "query": "T-Series best hits",
+        "genres": [],
+        "played_at": "2026-08-21 16:10:44"
+      },
+      {
+        "title": "\"Kabhi Jo Badal Barse\" Song Video Jackpot",
+        "artist": "T-Series",
+        "query": "romantic hindi song",
+        "genres": [
+          "bollywood",
+          "romantic"
+        ],
+        "played_at": "2026-08-21 16:04:44"
+      },
+      {
+        "title": "Adele 2025 Greatest Hits / Top 8 Songs",
+        "artist": "P ι ε l • ς α η ε l α...🌷💕",
+        "query": "Adele best hits",
+        "genres": [],
+        "played_at": "2026-08-21 16:04:13"
+      },
+      {
+        "title": "90s Romantic Monsoon Love Mashup",
+        "artist": "SAM Mashup",
+        "query": "प्ले ए 90'एस रोमांटिक",
+        "genres": [
+          "romantic",
+          "party"
+        ],
+        "played_at": "2026-08-21 15:45:47"
+      },
+      {
+        "title": "Mini Melodies - Honey, Play It Slow",
+        "artist": "MiniMelodiesVEVO",
+        "query": "प्ले स्लो",
+        "genres": [],
+        "played_at": "2026-08-21 15:45:41"
+      },
+      {
+        "title": "90's Chill Lofi ☕️ Study Music Lofi Rain Chillhop Beats ☔️ Lofi Rain Playlist",
+        "artist": "The Japanese Town",
+        "query": "Chill Lo-Fi Ambient Beats",
+        "genres": [
+          "lofi"
+        ],
+        "played_at": "2026-08-21 15:44:55"
+      },
+      {
+        "title": "Best Romantic Songs by Arijit Singh",
+        "artist": "Bolly Archive",
+        "query": "Arijit Singh Best Romantic Hits",
+        "genres": [
+          "bollywood",
+          "romantic"
+        ],
+        "played_at": "2026-08-21 15:44:54"
+      },
+      {
+        "title": "Top Hits 2026 Playlist ~ Trending Music 2026 🎵 Spotify Mix ~ Best TikTok Songs (Hits Collection)",
+        "artist": "Dynamic Deep House",
+        "query": "Top Trending Hits",
+        "genres": [],
+        "played_at": "2026-08-21 15:44:48"
+      },
+      {
+        "title": "Sia - Cheap Thrills (Performance Edit)",
+        "artist": "Sia",
+        "query": "प्ले कम ऑन कम ऑन टर्न द रेडियो ऑन",
+        "genres": [],
+        "played_at": "2026-08-21 15:42:03"
+      },
+      {
+        "title": "Nursery Rhymes for kids",
+        "artist": "ABC Hindi - Acche Bache Channel",
+        "query": "प्ले अच्छा",
+        "genres": [
+          "bollywood"
+        ],
+        "played_at": "2026-08-21 15:41:02"
+      },
+      {
+        "title": "best funny chutkule Hindi comedy jokes",
+        "artist": "uttam kewat",
+        "query": "तुम मुझे कुछ चुटकुले",
+        "genres": [
+          "bollywood"
+        ],
+        "played_at": "2026-08-21 15:40:30"
+      },
+      {
+        "title": "Meri Saans Saans Mere Yaar Ke Liye Hai",
+        "artist": "Neeraj PBH Collection",
+        "query": "प्ले मेरी सांस सांस मेरे यार के लिए",
+        "genres": [],
+        "played_at": "2026-08-20 22:37:42"
+      },
+      {
+        "title": "Adele - Hello",
+        "artist": "Adele",
+        "query": "hello",
+        "genres": [],
+        "played_at": "2026-08-20 22:33:16"
+      },
+      {
+        "title": "Hookah Bar",
+        "artist": "T-Series",
+        "query": "hookah bar",
+        "genres": [],
+        "played_at": "2026-08-20 22:31:50"
+      }
+    ],
+    "learned_keywords": {
+      "bollywood melodious hit song": 5,
+      "next": 1,
+      "best bollywood song": 5,
+      "top trending punjabi song": 7,
+      "rehaan records songs": 5,
+      "thegoodvibe songs": 2,
+      "lofi chill relax song": 3,
+      "best rap song": 6,
+      "sony music india best hits": 8,
+      "प्ले ए गुड भजन": 2,
+      "कैन यू प्ले सम रिलैक्स": 2,
+      "प्ले रोमांटिक": 2,
+      "प्ले बहुत प्यार करते हैं सनम": 2,
+      "प्ले बहुत प्यार करते हैं सनम मेल वर्जन": 2,
+      "प्ले मेरी सांस सांस मेरे यार के लिए": 3,
+      "hookah bar": 5,
+      "hello": 6,
+      "adele songs": 5,
+      "lofi chill beats": 6,
+      "प्ले ए 90'एस रोमांटिक": 3,
+      "तुम मुझे कुछ चुटकुले": 2,
+      "प्ले अच्छा": 2,
+      "प्ले स्लो": 3,
+      "प्ले कम ऑन कम ऑन टर्न द रेडियो ऑन": 2,
+      "top trending hits": 2,
+      "arijit singh best romantic hits": 2,
+      "chill lo-fi ambient beats": 4,
+      "top punjabi hit songs": 4,
+      "t-series songs": 3,
+      "adele best hits": 3,
+      "romantic hindi song": 3,
+      "t-series best hits": 1,
+      "sony music india songs": 3,
+      "settle songs": 4,
+      "settle best hits": 3,
+      "top punjabi hit song": 4,
+      "rehaan records best hits": 1,
+      "diljit dosanjh hit track": 1,
+      "diljit dosanjh songs": 1,
+      "trending global hit song": 3,
+      "sony music india hit track": 3,
+      "best melody romantic song": 3
+    }
+  }
+}

@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <title>JARVIS — Desktop AI Assistant HUD</title>
+    <!-- Cyber HUD Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23040814' stroke='%2300f0ff' stroke-width='6'/><circle cx='50' cy='50' r='20' fill='%2300f0ff'/><path d='M50 10 L50 25 M50 75 L50 90 M10 50 L25 50 M75 50 L90 50' stroke='%2300f0ff' stroke-width='4'/></svg>">
+    <!-- Modern Futuristic Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css?v=7.0">
+</head>
+
+<body>
+    <div class="hud-scanline"></div>
+    <div class="hud-grid-bg"></div>
+
+    <div class="app-container">
+        <!-- TOP HEADER -->
+        <header class="hud-header">
+            <div class="hud-brand">
+                <div class="brand-hex"><i class="fa-solid fa-atom"></i></div>
+                <div class="brand-text">
+                    <h1>JARVIS <span>AI 2.0</span></h1>
+                    <p class="subtitle">NEURAL DESKTOP INTERFACE</p>
+                </div>
+            </div>
+
+            <!-- Header Center: Clock & Status -->
+            <div class="hud-center-status">
+                <div class="clock-display">
+                    <span id="hud-time">--:--:-- --</span>
+                    <span id="hud-date" class="date-badge">INITIALIZING...</span>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot" id="status-dot"></div>
+                    <span id="status-text">SYSTEM ONLINE</span>
+                </div>
+            </div>
+
+            <!-- Header Right: Quick Controls -->
+            <div class="hud-header-actions">
+                <button id="header-music-mode-btn" class="hud-btn hud-btn-outline header-3d-music-btn"
+                    title="Open 3D Immersive Visualizer Mode">
+                    <i class="fa-solid fa-cube"></i>
+                    <span>3D MUSIC</span>
+                </button>
+                <!-- <button id="header-ai-3d-btn" class="hud-btn hud-btn-outline header-ai-3d-btn"
+                    title="AI Generative 3D Audio Design Studio">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>3D DESIGNS</span>
+                </button> -->
+                <button id="voice-settings-btn" class="hud-btn hud-btn-outline"
+                    title="Voice Model, Gender & Language Settings">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span id="voice-persona-label">JARVIS (EN)</span>
+                </button>
+                <button id="voice-toggle-btn" class="hud-btn hud-btn-outline" title="Toggle Assistant Voice Output">
+                    <i class="fa-solid fa-volume-high" id="voice-icon"></i>
+                    <span id="voice-status-label">VOICE ON</span>
+                </button>
+                <button id="quick-email-btn" class="hud-btn hud-btn-outline" title="Compose Email">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>EMAIL</span>
+                </button>
+                <button id="help-modal-btn" class="hud-btn hud-btn-outline" title="Command Guide">
+                    <i class="fa-solid fa-terminal"></i>
+                    <span>COMMANDS</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- MOBILE HUD PANEL NAVIGATION TABS (Visible on Mobile/Tablet) -->
+        <nav class="hud-mobile-tabs" id="hud-mobile-tabs" aria-label="Mobile HUD Views">
+            <button class="hud-mobile-tab" data-target="telemetry" id="mob-tab-telemetry">
+                <i class="fa-solid fa-microchip"></i>
+                <span>TELEMETRY</span>
+            </button>
+            <button class="hud-mobile-tab active" data-target="core" id="mob-tab-core">
+                <i class="fa-solid fa-atom"></i>
+                <span>NEURAL CORE</span>
+            </button>
+            <button class="hud-mobile-tab" data-target="feed" id="mob-tab-feed">
+                <i class="fa-solid fa-comments"></i>
+                <span>CHAT FEED</span>
+            </button>
+        </nav>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="hud-main-grid" id="hud-main-grid">
+            <!-- LEFT PANEL: SYSTEM TELEMETRY & APP LAUNCHER -->
+            <aside class="hud-panel left-panel" id="panel-telemetry" data-panel="telemetry">
+                <div class="panel-header">
+                    <i class="fa-solid fa-microchip"></i>
+                    <h2>SYSTEM TELEMETRY</h2>
+                    <span class="live-pill">LIVE</span>
+                </div>
+
+                <!-- CPU & RAM GAUGE CARDS -->
+                <div class="telemetry-grid">
+                    <div class="telemetry-card">
+                        <div class="card-title">
+                            <span><i class="fa-solid fa-bolt"></i> CPU LOAD</span>
+                            <strong id="cpu-val">0%</strong>
+                        </div>
+                        <div class="meter-bar">
+                            <div class="meter-fill" id="cpu-bar" style="width: 0%;"></div>
+                        </div>
+                        <span class="telemetry-sub" id="cpu-cores">CORES: DETECTING...</span>
+                    </div>
+
+                    <div class="telemetry-card">
+                        <div class="card-title">
+                            <span><i class="fa-solid fa-memory"></i> RAM USAGE</span>
+                            <strong id="ram-val">0%</strong>
+                        </div>
+                        <div class="meter-bar">
+                            <div class="meter-fill" id="ram-bar" style="width: 0%;"></div>
+                        </div>
+                        <span class="telemetry-sub" id="ram-details">0.0 / 0.0 GB</span>
+                    </div>
+
+                    <div class="telemetry-card">
+                        <div class="card-title">
+                            <span><i class="fa-solid fa-hard-drive"></i> DISK (C:)</span>
+                            <strong id="disk-val">0%</strong>
+                        </div>
+                        <div class="meter-bar">
+                            <div class="meter-fill" id="disk-bar" style="width: 0%;"></div>
+                        </div>
+                        <span class="telemetry-sub" id="disk-details">FREE: -- GB</span>
+                    </div>
+
+                    <div class="telemetry-card">
+                        <div class="card-title">
+                            <span><i class="fa-solid fa-battery-half"></i> POWER</span>
+                            <strong id="battery-val">100%</strong>
+                        </div>
+                        <div class="meter-bar">
+                            <div class="meter-fill" id="battery-bar" style="width: 100%;"></div>
+                        </div>
+                        <span class="telemetry-sub" id="uptime-text">UPTIME: --:--:--</span>
+                    </div>
+                </div>
+
+                <!-- NEURAL MEMORY & SELF-LEARNING MONITOR -->
+                <div class="neural-memory-box">
+                    <div class="neural-memory-header">
+                        <span><i class="fa-solid fa-brain"></i> NEURAL LEARNING CORE</span>
+                        <span class="memory-badge" id="learned-count-badge">0 TOPICS</span>
+                    </div>
+                    <div class="memory-stats-row">
+                        <div class="mem-stat-item">
+                            <span class="mem-stat-num" id="user-taught-count">0</span>
+                            <span class="mem-stat-lbl">USER TAUGHT</span>
+                        </div>
+                        <div class="mem-stat-item">
+                            <span class="mem-stat-num" id="auto-scraped-count">0</span>
+                            <span class="mem-stat-lbl">AUTO LEARNED</span>
+                        </div>
+                        <div class="mem-stat-item">
+                            <span class="mem-stat-num" id="memory-hits-count">0</span>
+                            <span class="mem-stat-lbl">INSTANT HITS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QUICK APP LAUNCHER -->
+                <div class="panel-header section-break">
+                    <i class="fa-solid fa-rocket"></i>
+                    <h2>QUICK WEB LAUNCH</h2>
+                </div>
+
+                <div class="quick-apps-grid">
+                    <!-- <button class="app-launch-card ai-3d-card" id="quick-ai-3d-btn"
+                        title="Launch AI Generative 3D Audio Visualizer">
+                        <i class="fa-solid fa-wand-magic-sparkles" style="color: #ff007f;"></i>
+                        <span>3D Designs</span>
+                    </button> -->
+                    <button class="app-launch-card" data-cmd="open youtube">
+                        <i class="fa-brands fa-youtube" style="color: #ff0055;"></i>
+                        <span>YouTube</span>
+                    </button>
+                    <button class="app-launch-card" data-cmd="open google">
+                        <i class="fa-brands fa-google" style="color: #4285f4;"></i>
+                        <span>Google</span>
+                    </button>
+                    <button class="app-launch-card" data-cmd="open stackoverflow">
+                        <i class="fa-brands fa-stack-overflow" style="color: #f48024;"></i>
+                        <span>Stack Overflow</span>
+                    </button>
+                    <button class="app-launch-card" data-cmd="open github">
+                        <i class="fa-brands fa-github" style="color: #00f0ff;"></i>
+                        <span>GitHub</span>
+                    </button>
+                </div>
+
+                <!-- ENGINE DIAGNOSTICS & STATUS MONITOR -->
+                <div class="panel-header section-break">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <h2>ENGINE MATRIX</h2>
+                </div>
+
+                <div class="system-diagnostics-grid">
+                    <div class="diag-item">
+                        <div class="diag-icon"><i class="fa-solid fa-microchip"></i></div>
+                        <div class="diag-info">
+                            <span class="diag-name">PYTHON CORE</span>
+                            <span class="diag-val">ACTIVE ENGINE</span>
+                        </div>
+                        <span class="diag-status status-ok">OK</span>
+                    </div>
+                    <div class="diag-item">
+                        <div class="diag-icon"><i class="fa-solid fa-brain"></i></div>
+                        <div class="diag-info">
+                            <span class="diag-name">NEURAL MEMORY</span>
+                            <span class="diag-val">AUTOPLAY SYNC</span>
+                        </div>
+                        <span class="diag-status status-ok">LIVE</span>
+                    </div>
+                    <div class="diag-item">
+                        <div class="diag-icon"><i class="fa-solid fa-tower-broadcast"></i></div>
+                        <div class="diag-info">
+                            <span class="diag-name">STREAM PROXY</span>
+                            <span class="diag-val">AUDIO CLOUD</span>
+                        </div>
+                        <span class="diag-status status-ok">ONLINE</span>
+                    </div>
+                    <div class="diag-item">
+                        <div class="diag-icon"><i class="fa-solid fa-headphones"></i></div>
+                        <div class="diag-info">
+                            <span class="diag-name">VOICE SPEED</span>
+                            <span class="diag-val">1.15x ACCELERATED</span>
+                        </div>
+                        <span class="diag-status status-ok">READY</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- CENTER PANEL: ARC REACTOR & NEURAL VOICE CORE -->
+            <section class="hud-panel center-panel" id="panel-core" data-panel="core">
+                <div class="core-wrapper">
+                    <!-- Rotating HUD Rings & Canvas -->
+                    <div class="reactor-container">
+                        <div class="reactor-outer-ring"></div>
+                        <div class="reactor-middle-ring"></div>
+                        <canvas id="arc-reactor-canvas" width="200" height="200"></canvas>
+
+                        <!-- Center Interactive Mic Trigger -->
+                        <button id="mic-trigger-btn" class="mic-core-button" title="Click to Speak to Jarvis">
+                            <div class="mic-pulse-ring"></div>
+                            <i class="fa-solid fa-microphone" id="mic-icon"></i>
+                            <span class="mic-label" id="mic-state-label">TAP TO SPEAK</span>
+                        </button>
+                    </div>
+
+                    <!-- Visualizer Waveform -->
+                    <div class="audio-wave-container">
+                        <canvas id="audio-wave-canvas" width="300" height="36"></canvas>
+                    </div>
+
+                    <!-- Mode / Subtitle Badge -->
+                    <div class="neural-state-banner">
+                        <span id="neural-state">JARVIS NEURAL CORE • READY</span>
+                        <button id="stop-speaking-btn" class="hud-stop-btn" style="display: none;"
+                            title="Stop / Interrupt Speech (Press Esc or Click)">
+                            <i class="fa-solid fa-circle-stop"></i> STOP SPEAKING (रुकें)
+                        </button>
+                    </div>
+
+                    <!-- Quick Voice Command Suggestions -->
+                    <div class="quick-pills-container">
+                        <span class="pills-title"><i class="fa-solid fa-lightbulb"></i> TRY SAYING:</span>
+                        <div class="pills-wrapper">
+                            <button class="command-pill" data-query="Tell me about yourself">"About Yourself"</button>
+                            <button class="command-pill" data-query="What is the time?">"What time is it?"</button>
+                            <button class="command-pill" data-query="What is today's date?">"Today's date"</button>
+                            <button class="command-pill" data-query="Play music">"Play music"</button>
+                            <button class="command-pill" data-query="Wikipedia Artificial Intelligence">"Wikipedia
+                                AI"</button>
+                            <button class="command-pill" data-query="System diagnostic status">"System status"</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FLOATING / EMBEDDED CYBER MUSIC PLAYER -->
+                <div class="music-player-hud">
+                    <div class="music-top-row">
+                        <div class="music-meta">
+                            <div class="music-art-disc" id="music-disc"><i class="fa-solid fa-compact-disc"></i></div>
+                            <div class="music-info">
+                                <span class="track-title" id="current-track-name">NO TRACK PLAYING</span>
+                                <span class="track-source" id="current-track-source">Jarvis Universal Music Deck</span>
+                            </div>
+                        </div>
+
+                        <!-- Mini Direct Search Bar -->
+                        <div class="music-search-box">
+                            <input type="text" id="music-search-input" placeholder="Search song & singer..."
+                                autocomplete="off">
+                            <button id="music-search-btn" title="Search & Stream Song"><i
+                                    class="fa-solid fa-magnifying-glass"></i> PLAY</button>
+                        </div>
+                    </div>
+
+                    <!-- Progress Scrubber & Timing -->
+                    <div class="music-progress-row">
+                        <span class="time-label" id="track-current-time">00:00</span>
+                        <input type="range" id="music-seek-bar" class="music-seek-slider" min="0" max="100" value="0"
+                            step="0.1">
+                        <span class="time-label" id="track-total-duration">00:00</span>
+                    </div>
+
+                    <!-- Playback Controls -->
+                    <div class="music-controls-row">
+                        <div class="main-audio-btns">
+                            <button id="rewind-10-btn" class="ctrl-btn" title="Rewind 10s"><i
+                                    class="fa-solid fa-rotate-left"></i><span class="micro-badge">10</span></button>
+                            <button id="prev-track-btn" class="ctrl-btn" title="Previous Track"><i
+                                    class="fa-solid fa-backward-step"></i></button>
+                            <button id="play-pause-btn" class="ctrl-btn play-btn" title="Play/Pause"><i
+                                    class="fa-solid fa-play" id="play-icon"></i></button>
+                            <button id="next-track-btn" class="ctrl-btn" title="Next Track (Taste Powered)"><i
+                                    class="fa-solid fa-forward-step"></i></button>
+                            <button id="forward-10-btn" class="ctrl-btn" title="Forward 10s"><i
+                                    class="fa-solid fa-rotate-right"></i><span class="micro-badge">10</span></button>
+                            <button id="music-autoplay-btn" class="ctrl-btn autoplay-btn active"
+                                title="Autoplay Next Track: ON"><i class="fa-solid fa-infinity"></i> <span
+                                    class="btn-text">AUTOPLAY</span></button>
+                            <button id="music-taste-btn" class="ctrl-btn taste-matrix-btn"
+                                title="Your Learned Music Taste & Mixes"><i class="fa-solid fa-sparkles"></i> <span
+                                    class="btn-text">FOR YOU</span></button>
+                            <!-- <button id="open-3d-deck-btn" class="ctrl-btn deck-3d-btn"
+                                title="Open Full-Screen 3D Audio Visualizer Deck (Press M)">
+                                <i class="fa-solid fa-cube"></i> <span class="btn-text">3D DECK</span>
+                            </button> -->
+                            <!-- <button id="music-ai-3d-btn" class="ctrl-btn deck-ai-btn"
+                                title="Open AI 3D Generative Designs Studio">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="btn-text">3D DESIGNS</span>
+                            </button> -->
+                        </div>
+
+                        <div class="extra-audio-controls">
+                            <!-- Local songs dropdown fallback -->
+                            <select id="songs-dropdown" class="songs-select" title="Local Tracks Library">
+                                <option value="">Local Tracks...</option>
+                            </select>
+
+                            <!-- Volume Slider & Mute -->
+                            <div class="volume-box">
+                                <button id="music-mute-btn" class="ctrl-btn mute-btn" title="Mute/Unmute"><i
+                                        class="fa-solid fa-volume-high" id="volume-icon"></i></button>
+                                <input type="range" id="music-volume-slider" class="volume-slider" min="0" max="1"
+                                    step="0.05" value="0.85" title="Volume">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden HTML5 Audio Element for in-browser playback -->
+                    <audio id="browser-audio-player" preload="metadata"></audio>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: INTERACTIVE AI CONVERSATION STREAM & INPUT -->
+            <aside class="hud-panel right-panel" id="panel-feed" data-panel="feed">
+                <div class="panel-header">
+                    <i class="fa-solid fa-comments"></i>
+                    <h2>COMMAND FEED</h2>
+                    <button id="clear-feed-btn" class="tiny-btn" title="Clear History"><i
+                            class="fa-solid fa-trash"></i></button>
+                </div>
+
+                <!-- Chat Feed Stream -->
+                <div class="chat-feed-stream" id="chat-feed">
+                    <div class="feed-message assistant-msg">
+                        <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+                        <div class="msg-content">
+                            <div class="msg-header">
+                                <span class="msg-sender">JARVIS CORE</span>
+                                <span class="msg-time" id="init-time">NOW</span>
+                            </div>
+                            <p>Good day, Sir. Jarvis Neural Interface is fully initialized. You can issue voice commands
+                                via the microphone or type below.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COMMAND INPUT CONSOLE -->
+                <form id="command-form" class="command-input-bar">
+                    <div class="input-glow-wrapper">
+                        <i class="fa-solid fa-terminal prompt-symbol"></i>
+                        <input type="text" id="command-input"
+                            placeholder="Type a command or question... (e.g. wikipedia quantum computing)"
+                            autocomplete="off">
+                        <button type="submit" id="send-cmd-btn" class="send-btn" title="Execute Command">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </aside>
+        </main>
+
+        <!-- CYBER HUD FOOTER STATUS BAR -->
+        <footer class="hud-footer">
+            <div class="footer-left">
+                <span class="footer-pulse-dot"></span>
+                <span class="footer-text">JARVIS OS v2.0 • PROTOCOL SECURE • LOCALHOST:5000</span>
+            </div>
+            <div class="footer-center">
+                <span class="footer-pill"><i class="fa-solid fa-bolt"></i> STREAM PROXY ONLINE</span>
+                <span class="footer-pill"><i class="fa-solid fa-brain"></i> NEURAL TASTE ACTIVE</span>
+                <span class="footer-pill"><i class="fa-solid fa-infinity"></i> AUTOPLAY READY</span>
+            </div>
+            <div class="footer-right">
+                <span class="footer-time-badge" id="footer-uptime-badge">NEURAL CORE STABLE</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- EMAIL COMPOSER MODAL -->
+    <div class="hud-modal" id="email-modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-envelope-open-text"></i> JARVIS DISPATCH: COMPOSE EMAIL</h3>
+                <button class="modal-close" id="email-close-btn">&times;</button>
+            </div>
+            <form id="email-form" class="modal-body">
+                <div class="form-group">
+                    <label><i class="fa-solid fa-user"></i> RECIPIENT EMAIL:</label>
+                    <input type="email" id="email-to" placeholder="recipient@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fa-solid fa-heading"></i> SUBJECT:</label>
+                    <input type="text" id="email-subject" placeholder="Important Notification" required
+                        value="Message from Jarvis Assistant">
+                </div>
+                <div class="form-group">
+                    <label><i class="fa-solid fa-align-left"></i> MESSAGE CONTENT:</label>
+                    <textarea id="email-content" rows="4" placeholder="Enter your email message here..."
+                        required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="hud-btn hud-btn-outline" id="email-cancel-btn">CANCEL</button>
+                    <button type="submit" class="hud-btn hud-btn-primary" id="email-send-btn">
+                        <i class="fa-solid fa-paper-plane"></i> TRANSMIT EMAIL
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- COMMANDS GUIDE MODAL -->
+    <div class="hud-modal" id="help-modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-box help-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-terminal"></i> JARVIS COMMAND DIRECTORY</h3>
+                <button class="modal-close" id="help-close-btn">&times;</button>
+            </div>
+            <div class="modal-body help-grid">
+                <div class="help-category">
+                    <h4><i class="fa-solid fa-book-atlas"></i> INFORMATION & WIKIPEDIA</h4>
+                    <ul>
+                        <li><code>wikipedia [topic]</code> — Searches and reads Wikipedia summary</li>
+                        <li><code>the time</code> / <code>time in 12/24 hours</code> — Real-time clock</li>
+                        <li><code>date</code> — Current day, month, and year</li>
+                        <li><code>tell me about yourself</code> — Assistant specifications</li>
+                    </ul>
+                </div>
+                <div class="help-category">
+                    <h4><i class="fa-solid fa-globe"></i> WEB AUTOMATION</h4>
+                    <ul>
+                        <li><code>open youtube</code> — Launches YouTube in browser</li>
+                        <li><code>open google</code> — Opens Google Search</li>
+                        <li><code>open stackoverflow</code> — Opens developer portal</li>
+                        <li><code>open github</code> — Opens GitHub repository</li>
+                    </ul>
+                </div>
+                <div class="help-category">
+                    <h4><i class="fa-solid fa-music"></i> MEDIA & SYSTEM</h4>
+                    <ul>
+                        <li><code>play music</code> — Plays audio from local songs folder</li>
+                        <li><code>system stats</code> — Live CPU & RAM status</li>
+                        <li><code>email to harsh</code> — Triggers email dispatch flow</li>
+                        <li><code>hello</code> / <code>how are you</code> — Assistant greetings</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VOICE & LANGUAGE SETTINGS MODAL -->
+    <div class="hud-modal" id="voice-settings-modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-box voice-settings-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-microphone-lines"></i> NEURAL VOICE & LANGUAGE MATRIX</h3>
+                <button class="modal-close" id="voice-modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Language Selector -->
+                <div class="form-group">
+                    <label><i class="fa-solid fa-language"></i> PRIMARY LANGUAGE (भाषा):</label>
+                    <div class="voice-toggle-group">
+                        <button type="button" class="voice-opt-btn active" id="lang-en-btn" data-lang="en">
+                            <i class="fa-solid fa-earth-americas"></i> English (Default)
+                        </button>
+                        <button type="button" class="voice-opt-btn" id="lang-hi-btn" data-lang="hi">
+                            <i class="fa-solid fa-om"></i> Hindi (हिंदी)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Gender / Persona Selector -->
+                <div class="form-group">
+                    <label><i class="fa-solid fa-user-astronaut"></i> ASSISTANT PERSONA (लिंग / मॉडल):</label>
+                    <div class="voice-toggle-group">
+                        <button type="button" class="voice-opt-btn active" id="gender-male-btn" data-gender="male">
+                            <i class="fa-solid fa-mars"></i> JARVIS (Male / पुरुष)
+                        </button>
+                        <button type="button" class="voice-opt-btn" id="gender-female-btn" data-gender="female">
+                            <i class="fa-solid fa-venus"></i> FRIDAY (Female / महिला)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Specific Detected Voice Dropdown -->
+                <div class="form-group">
+                    <label><i class="fa-solid fa-wave-square"></i> ACTIVE SYNTHESIZER VOICE MODEL:</label>
+                    <select id="voice-select-dropdown" class="hud-select">
+                        <option value="">Detecting high-definition neural voices...</option>
+                    </select>
+                </div>
+
+                <!-- Sliders for Pitch and Rate -->
+                <div class="sliders-grid">
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span><i class="fa-solid fa-gauge-high"></i> SPEECH SPEED (गति):</span>
+                            <span id="rate-val-label">1.15x</span>
+                        </div>
+                        <input type="range" id="voice-rate-slider" min="0.80" max="1.50" step="0.05" value="1.15">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <span><i class="fa-solid fa-music"></i> VOICE PITCH (टोन):</span>
+                            <span id="pitch-val-label">1.00x</span>
+                        </div>
+                        <input type="range" id="voice-pitch-slider" min="0.7" max="1.3" step="0.05" value="1.0">
+                    </div>
+                </div>
+
+                <!-- Test Voice & Save Bar -->
+                <div class="voice-test-bar">
+                    <button type="button" class="hud-btn hud-btn-primary" id="test-voice-btn">
+                        <i class="fa-solid fa-play"></i> TEST VOICE (आवाज सुनें)
+                    </button>
+                    <button type="button" class="hud-btn hud-btn-outline" id="save-voice-btn">
+                        <i class="fa-solid fa-check"></i> APPLY MATRIX
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MUSIC TASTE & RECOMMENDATION MATRIX MODAL -->
+    <div class="hud-modal" id="music-taste-modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-box taste-modal">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-sparkles"></i> NEURAL MUSIC TASTE MATRIX</h3>
+                <button class="modal-close" id="taste-modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Jarvis dynamically monitors your listening habits, analyzes artist and genre
+                    patterns, and curates customized continuous mixes.</p>
+
+                <!-- Stats Badges -->
+                <div class="taste-stats-grid">
+                    <div class="taste-stat-card">
+                        <span class="taste-stat-num" id="taste-total-listened">0</span>
+                        <span class="taste-stat-lbl">TRACKS PLAYED</span>
+                    </div>
+                    <div class="taste-stat-card">
+                        <span class="taste-stat-val" id="taste-top-artists">Detecting...</span>
+                        <span class="taste-stat-lbl">TOP ARTISTS</span>
+                    </div>
+                    <div class="taste-stat-card">
+                        <span class="taste-stat-val" id="taste-top-genres">Detecting...</span>
+                        <span class="taste-stat-lbl">FAVORITE STYLES</span>
+                    </div>
+                </div>
+
+                <!-- 1-Click Smart Mix Recommendations -->
+                <div class="taste-section-title">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> 1-CLICK TASTE MIXES (RECOMMENDED FOR YOU)
+                </div>
+                <div class="taste-mix-grid" id="taste-mix-container">
+                    <button class="taste-mix-card" data-query="Top Trending Hits">
+                        <i class="fa-solid fa-fire"></i>
+                        <span class="mix-name">Daily Top Mix</span>
+                        <span class="mix-sub">Trending hits tailored for you</span>
+                    </button>
+                    <button class="taste-mix-card" data-query="Arijit Singh Best Romantic Hits">
+                        <i class="fa-solid fa-heart"></i>
+                        <span class="mix-name">Romantic Melodies</span>
+                        <span class="mix-sub">Soft & emotional favorites</span>
+                    </button>
+                    <button class="taste-mix-card" data-query="Chill Lo-Fi Ambient Beats">
+                        <i class="fa-solid fa-headphones"></i>
+                        <span class="mix-name">Chill Lo-Fi Session</span>
+                        <span class="mix-sub">Relax & focus beats</span>
+                    </button>
+                    <button class="taste-mix-card" data-query="Top Punjabi Hit Songs">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span class="mix-name">Punjabi Vibe Mix</span>
+                        <span class="mix-sub">High energy hits</span>
+                    </button>
+                </div>
+
+                <!-- Recent Playback History in Modal -->
+                <div class="taste-section-title">
+                    <i class="fa-solid fa-clock-rotate-left"></i> RECENTLY PLAYED TRACKS
+                </div>
+                <div class="taste-history-list" id="taste-history-container">
+                    <div class="taste-empty-state">Play tracks to populate your listening history.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FULL-SCREEN 3D IMMERSIVE MUSIC MODE HUD SCREEN -->
+    <div id="music-mode-screen" class="music-mode-overlay">
+        <!-- 3D Canvas Background & Realtime Particles/Tunnels/Waves -->
+        <canvas id="music-3d-canvas"></canvas>
+
+        <!-- Top Status & Preset Switcher Bar -->
+        <header class="mm-top-bar">
+            <div class="mm-brand">
+                <div class="mm-logo-icon"><i class="fa-solid fa-cube"></i></div>
+                <div class="mm-logo-text">
+                    <h2>JARVIS <span>3D AUDIO DECK</span></h2>
+                    <span class="mm-sub">NEURAL HOLOGRAPHIC SOUND ENGINE</span>
+                </div>
+            </div>
+
+            <!-- 3D Visualizer Preset Selector -->
+            <div class="mm-preset-switcher">
+                <button class="mm-preset-btn active" data-preset="sphere"><i class="fa-solid fa-atom"></i>
+                    SPHERE</button>
+                <button class="mm-preset-btn" data-preset="tunnel"><i class="fa-solid fa-ring"></i> TUNNEL</button>
+                <button class="mm-preset-btn" data-preset="wave"><i class="fa-solid fa-water"></i> WAVE MATRIX</button>
+                <button class="mm-preset-btn" data-preset="generative" id="mm-generative-preset-btn"><i
+                        class="fa-solid fa-wand-magic-sparkles"></i> AI GENERATIVE</button>
+                <button class="mm-preset-btn" data-preset="morph"><i class="fa-solid fa-shuffle"></i>
+                    AUTO-MORPH</button>
+            </div>
+
+            <!-- Top Actions: Queue Drawer, Dice New Design, Close -->
+            <div class="mm-top-actions">
+                <button id="mm-random-design-btn" class="mm-action-btn gen-dice-btn"
+                    title="Generate Brand New Procedural 3D Shape & Colors">
+                    <i class="fa-solid fa-dice-d20"></i>
+                    <span>NEW DESIGN</span>
+                </button>
+                <button id="mm-toggle-drawer-btn" class="mm-action-btn" title="Toggle Queue & Library Drawer">
+                    <i class="fa-solid fa-list-ul"></i>
+                    <span>QUEUE & LIBRARY</span>
+                </button>
+                <button id="exit-music-mode-btn" class="mm-action-btn exit-btn" title="Exit 3D Music Mode (Esc)">
+                    <i class="fa-solid fa-xmark"></i>
+                    <span>EXIT HUD</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Center Stage: Floating Holographic Vinyl Disc & Dynamic Track Meta -->
+        <main class="mm-stage">
+            <div class="mm-disc-wrapper">
+                <div class="mm-art-glow"></div>
+                <div class="mm-art-disc" id="mm-art-disc">
+                    <i class="fa-solid fa-music"></i>
+                </div>
+                <div class="mm-orbital-ring"></div>
+            </div>
+
+            <div class="mm-track-meta">
+                <div class="mm-status-pill">
+                    <span class="pulse-dot"></span>
+                    <span id="mm-stream-type">NOW STREAMING</span>
+                    <span id="mm-design-badge" class="mm-design-badge" style="display:none;"><i
+                            class="fa-solid fa-wand-magic-sparkles"></i> <span id="mm-design-name">QUANTUM TORUS
+                            KNOT</span></span>
+                </div>
+                <h1 id="mm-track-title">NO TRACK PLAYING</h1>
+                <p id="mm-track-artist">Select a song to initiate 3D audio playback</p>
+            </div>
+        </main>
+
+        <!-- Bottom Playback Deck & Audio Controls -->
+        <footer class="mm-controls-deck">
+            <!-- Scrubber & Real-time Duration -->
+            <div class="mm-progress-bar-row">
+                <span class="mm-time-label" id="mm-current-time">00:00</span>
+                <input type="range" id="mm-seek-bar" class="mm-seek-slider" min="0" max="100" value="0" step="0.1">
+                <span class="mm-time-label" id="mm-total-time">00:00</span>
+            </div>
+
+            <!-- Primary Control Buttons -->
+            <div class="mm-buttons-row">
+                <div class="mm-deck-left">
+                    <button id="mm-rewind-btn" class="mm-ctrl-btn" title="Rewind 10s">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span class="mm-micro-badge">10</span>
+                    </button>
+                    <button id="mm-prev-btn" class="mm-ctrl-btn" title="Previous Track">
+                        <i class="fa-solid fa-backward-step"></i>
+                    </button>
+                    <button id="mm-play-btn" class="mm-ctrl-btn mm-play-btn" title="Play/Pause">
+                        <i class="fa-solid fa-play" id="mm-play-icon"></i>
+                    </button>
+                    <button id="mm-next-btn" class="mm-ctrl-btn" title="Next Track">
+                        <i class="fa-solid fa-forward-step"></i>
+                    </button>
+                    <button id="mm-forward-btn" class="mm-ctrl-btn" title="Forward 10s">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span class="mm-micro-badge">10</span>
+                    </button>
+                </div>
+
+                <div class="mm-deck-right">
+                    <button id="mm-autoplay-btn" class="mm-ctrl-btn mm-text-btn active"
+                        title="Toggle Continuous Autoplay">
+                        <i class="fa-solid fa-infinity"></i> AUTOPLAY
+                    </button>
+                    <button id="mm-taste-trigger-btn" class="mm-ctrl-btn mm-text-btn" title="Open Taste Matrix">
+                        <i class="fa-solid fa-sparkles"></i> FOR YOU
+                    </button>
+                    <div class="mm-volume-box">
+                        <button id="mm-mute-btn" class="mm-ctrl-btn mute-btn" title="Mute/Unmute">
+                            <i class="fa-solid fa-volume-high" id="mm-volume-icon"></i>
+                        </button>
+                        <input type="range" id="mm-volume-slider" class="mm-volume-slider" min="0" max="1" step="0.05"
+                            value="0.85">
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Slide-out Side Drawer for Up Next Queue & Smart Library -->
+        <aside class="mm-drawer" id="mm-drawer">
+            <div class="mm-drawer-header">
+                <h3><i class="fa-solid fa-layer-group"></i> AUDIO VAULT</h3>
+                <button class="mm-drawer-close" id="mm-drawer-close-btn">&times;</button>
+            </div>
+            <div class="mm-drawer-tabs">
+                <button class="mm-tab active" data-tab="queue">UP NEXT</button>
+                <button class="mm-tab" data-tab="foryou">FOR YOU</button>
+                <button class="mm-tab" data-tab="local">LIBRARY</button>
+            </div>
+            <div class="mm-drawer-body">
+                <div class="mm-tab-content active" id="mm-tab-queue-content">
+                    <div class="mm-track-list" id="mm-queue-list">
+                        <!-- Up Next Items -->
+                    </div>
+                </div>
+
+                <div class="mm-tab-content" id="mm-tab-foryou-content">
+                    <div class="taste-mix-grid mm-foryou-grid">
+                        <button class="taste-mix-card mm-mix-card" data-query="Top Trending Hits">
+                            <i class="fa-solid fa-fire"></i>
+                            <span class="mix-name">Daily Top Mix</span>
+                        </button>
+                        <button class="taste-mix-card mm-mix-card" data-query="Arijit Singh Best Romantic Hits">
+                            <i class="fa-solid fa-heart"></i>
+                            <span class="mix-name">Romantic Melodies</span>
+                        </button>
+                        <button class="taste-mix-card mm-mix-card" data-query="Chill Lo-Fi Ambient Beats">
+                            <i class="fa-solid fa-headphones"></i>
+                            <span class="mix-name">Chill Lo-Fi</span>
+                        </button>
+                        <button class="taste-mix-card mm-mix-card" data-query="Top Punjabi Hit Songs">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span class="mix-name">Punjabi Vibe</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mm-tab-content" id="mm-tab-local-content">
+                    <div class="mm-track-list" id="mm-local-list">
+                        <!-- Local Songs -->
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="/static/js/app.js?v=7.0"></script>
+</body>
+
+</html>
