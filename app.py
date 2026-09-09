@@ -20,6 +20,8 @@ def favicon():
     return Response(status=204)
 
 
+
+
 @app.route("/sw.js")
 def service_worker():
     """Serves the Service Worker for offline web caching and PWA functionality."""
