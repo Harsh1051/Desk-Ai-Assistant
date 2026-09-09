@@ -42,8 +42,4 @@ desktop.ini
 
 # Environments & Secret configs
 .env
-.env.local
-
-# Executables & Binaries
-cloudflared.exe
-*.exe
+.env.local
