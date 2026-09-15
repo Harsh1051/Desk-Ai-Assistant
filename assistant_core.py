@@ -725,6 +725,11 @@ class AssistantCore:
             'default_search': 'ytsearch1',
             'no_warnings': True,
             'skip_download': True,
+            # Fail quickly when a provider is unavailable. This keeps a
+            # production worker alive long enough to return its fallback.
+            'socket_timeout': 10,
+            'retries': 1,
+            'extractor_retries': 1,
             'extractor_args': {'youtube': {'player_client': ['android', 'ios']}}
         }
 
@@ -780,6 +785,11 @@ class AssistantCore:
             'default_search': f'ytsearch{count}',
             'no_warnings': True,
             'skip_download': True,
+            # Fail quickly when a provider is unavailable. This keeps a
+            # production worker alive long enough to return its fallback.
+            'socket_timeout': 10,
+            'retries': 1,
+            'extractor_retries': 1,
             'extractor_args': {'youtube': {'player_client': ['android', 'ios']}}
         }
 
@@ -861,21 +871,17 @@ class AssistantCore:
 
         random.shuffle(candidate_queries)
 
-        for q in candidate_queries:
-            track = self.search_and_stream_music(q)
-            if track and track.get("success"):
-                title = track.get("title", "")
-                if title != current_title and title not in history:
-                    try:
-                        self.memory_learner.record_music_taste(track.get("title"), track.get("artist"), q)
-                    except Exception:
-                        pass
-                    return track
-
-        # Fallback to direct search
+        # Keep autoplay to one provider lookup. Several sequential yt-dlp
+        # requests can exceed Gunicorn's production timeout and become HTTP
+        # 500 before Flask can send the normal local-library fallback.
         pick = candidate_queries[0] if candidate_queries else "top trending music hit"
-        res = self.search_and_stream_music(pick)
-        return res
+        track = self.search_and_stream_music(pick)
+        if track and track.get("success"):
+            try:
+                self.memory_learner.record_music_taste(track.get("title"), track.get("artist"), pick)
+            except Exception:
+                pass
+        return track
 
     def _is_music_command(self, raw_query):
         """Accurately differentiates between questions/explanations and music/audio playback intents."""
