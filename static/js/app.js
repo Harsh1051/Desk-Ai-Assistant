@@ -1264,7 +1264,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (playIcon) playIcon.className = 'fa-solid fa-pause';
                 if (musicDisc) musicDisc.classList.add('spinning');
             }).catch(err => {
-                console.warn('Audio auto-playback warning:', err);
+                console.warn('Audio playback failed:', err);
+                state.isPlayingAudio = false;
+                if (playIcon) playIcon.className = 'fa-solid fa-play';
+                if (musicDisc) musicDisc.classList.remove('spinning');
+                if (currentTrackSource) currentTrackSource.textContent = err.name === 'NotAllowedError' ? 'Playback is blocked by the browser. Press Play to start.' : 'Stream could not start. Please try the track again.';
             });
         }
 
@@ -1598,6 +1602,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Progress Bar Scrubber & Timing & Continuous Autoplay on End
     if (browserAudioPlayer) {
+        browserAudioPlayer.addEventListener('error', () => {
+            const mediaError = browserAudioPlayer.error;
+            const reasons = { 1: 'Playback was cancelled.', 2: 'Network error while loading the stream.', 3: 'The provider returned an unsupported audio stream.', 4: 'This music stream expired or was rejected by the provider. Search again.' };
+            const message = reasons[mediaError && mediaError.code] || 'Music playback failed. Please try again.';
+            console.error('Music element error:', mediaError, message);
+            state.isPlayingAudio = false;
+            if (playIcon) playIcon.className = 'fa-solid fa-play';
+            if (musicDisc) musicDisc.classList.remove('spinning');
+            if (currentTrackSource) currentTrackSource.textContent = message;
+            appendMessage('JARVIS', message);
+        });
         browserAudioPlayer.addEventListener('timeupdate', () => {
             const cur = browserAudioPlayer.currentTime || 0;
             const dur = browserAudioPlayer.duration || 0;
