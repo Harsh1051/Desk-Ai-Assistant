@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <title>JARVIS — Desktop AI Assistant HUD</title>
+    <title>JARVIS â€” Desktop AI Assistant HUD</title>
     <!-- Cyber HUD Favicon -->
     <link rel="icon" type="image/svg+xml"
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23040814' stroke='%2300f0ff' stroke-width='6'/><circle cx='50' cy='50' r='20' fill='%2300f0ff'/><path d='M50 10 L50 25 M50 75 L50 90 M10 50 L25 50 M75 50 L90 50' stroke='%2300f0ff' stroke-width='4'/></svg>">
@@ -269,10 +269,10 @@
 
                     <!-- Mode / Subtitle Badge -->
                     <div class="neural-state-banner">
-                        <span id="neural-state">JARVIS NEURAL CORE • READY</span>
+                        <span id="neural-state">JARVIS NEURAL CORE â€¢ READY</span>
                         <button id="stop-speaking-btn" class="hud-stop-btn" style="display: none;"
                             title="Stop / Interrupt Speech (Press Esc or Click)">
-                            <i class="fa-solid fa-circle-stop"></i> STOP SPEAKING (रुकें)
+                            <i class="fa-solid fa-circle-stop"></i> STOP SPEAKING (à¤°à¥à¤•à¥‡à¤‚)
                         </button>
                     </div>
 
@@ -412,7 +412,7 @@
         <footer class="hud-footer">
             <div class="footer-left">
                 <span class="footer-pulse-dot"></span>
-                <span class="footer-text">JARVIS OS v2.0 • PROTOCOL SECURE • LOCALHOST:5000</span>
+                <span class="footer-text">JARVIS OS v2.0 â€¢ PROTOCOL SECURE â€¢ LOCALHOST:5000</span>
             </div>
             <div class="footer-center">
                 <span class="footer-pill"><i class="fa-solid fa-bolt"></i> STREAM PROXY ONLINE</span>
@@ -470,28 +470,28 @@
                 <div class="help-category">
                     <h4><i class="fa-solid fa-book-atlas"></i> INFORMATION & WIKIPEDIA</h4>
                     <ul>
-                        <li><code>wikipedia [topic]</code> — Searches and reads Wikipedia summary</li>
-                        <li><code>the time</code> / <code>time in 12/24 hours</code> — Real-time clock</li>
-                        <li><code>date</code> — Current day, month, and year</li>
-                        <li><code>tell me about yourself</code> — Assistant specifications</li>
+                        <li><code>wikipedia [topic]</code> â€” Searches and reads Wikipedia summary</li>
+                        <li><code>the time</code> / <code>time in 12/24 hours</code> â€” Real-time clock</li>
+                        <li><code>date</code> â€” Current day, month, and year</li>
+                        <li><code>tell me about yourself</code> â€” Assistant specifications</li>
                     </ul>
                 </div>
                 <div class="help-category">
                     <h4><i class="fa-solid fa-globe"></i> WEB AUTOMATION</h4>
                     <ul>
-                        <li><code>open youtube</code> — Launches YouTube in browser</li>
-                        <li><code>open google</code> — Opens Google Search</li>
-                        <li><code>open stackoverflow</code> — Opens developer portal</li>
-                        <li><code>open github</code> — Opens GitHub repository</li>
+                        <li><code>open youtube</code> â€” Launches YouTube in browser</li>
+                        <li><code>open google</code> â€” Opens Google Search</li>
+                        <li><code>open stackoverflow</code> â€” Opens developer portal</li>
+                        <li><code>open github</code> â€” Opens GitHub repository</li>
                     </ul>
                 </div>
                 <div class="help-category">
                     <h4><i class="fa-solid fa-music"></i> MEDIA & SYSTEM</h4>
                     <ul>
-                        <li><code>play music</code> — Plays audio from local songs folder</li>
-                        <li><code>system stats</code> — Live CPU & RAM status</li>
-                        <li><code>email to harsh</code> — Triggers email dispatch flow</li>
-                        <li><code>hello</code> / <code>how are you</code> — Assistant greetings</li>
+                        <li><code>play music</code> â€” Plays audio from local songs folder</li>
+                        <li><code>system stats</code> â€” Live CPU & RAM status</li>
+                        <li><code>email to harsh</code> â€” Triggers email dispatch flow</li>
+                        <li><code>hello</code> / <code>how are you</code> â€” Assistant greetings</li>
                     </ul>
                 </div>
             </div>
@@ -509,26 +509,26 @@
             <div class="modal-body">
                 <!-- Language Selector -->
                 <div class="form-group">
-                    <label><i class="fa-solid fa-language"></i> PRIMARY LANGUAGE (भाषा):</label>
+                    <label><i class="fa-solid fa-language"></i> PRIMARY LANGUAGE (à¤­à¤¾à¤·à¤¾):</label>
                     <div class="voice-toggle-group">
                         <button type="button" class="voice-opt-btn active" id="lang-en-btn" data-lang="en">
                             <i class="fa-solid fa-earth-americas"></i> English (Default)
                         </button>
                         <button type="button" class="voice-opt-btn" id="lang-hi-btn" data-lang="hi">
-                            <i class="fa-solid fa-om"></i> Hindi (हिंदी)
+                            <i class="fa-solid fa-om"></i> Hindi (à¤¹à¤¿à¤‚à¤¦à¥€)
                         </button>
                     </div>
                 </div>
 
                 <!-- Gender / Persona Selector -->
                 <div class="form-group">
-                    <label><i class="fa-solid fa-user-astronaut"></i> ASSISTANT PERSONA (लिंग / मॉडल):</label>
+                    <label><i class="fa-solid fa-user-astronaut"></i> ASSISTANT PERSONA (à¤²à¤¿à¤‚à¤— / à¤®à¥‰à¤¡à¤²):</label>
                     <div class="voice-toggle-group">
                         <button type="button" class="voice-opt-btn active" id="gender-male-btn" data-gender="male">
-                            <i class="fa-solid fa-mars"></i> JARVIS (Male / पुरुष)
+                            <i class="fa-solid fa-mars"></i> JARVIS (Male / à¤ªà¥à¤°à¥à¤·)
                         </button>
                         <button type="button" class="voice-opt-btn" id="gender-female-btn" data-gender="female">
-                            <i class="fa-solid fa-venus"></i> FRIDAY (Female / महिला)
+                            <i class="fa-solid fa-venus"></i> FRIDAY (Female / à¤®à¤¹à¤¿à¤²à¤¾)
                         </button>
                     </div>
                 </div>
@@ -545,7 +545,7 @@
                 <div class="sliders-grid">
                     <div class="slider-group">
                         <div class="slider-header">
-                            <span><i class="fa-solid fa-gauge-high"></i> SPEECH SPEED (गति):</span>
+                            <span><i class="fa-solid fa-gauge-high"></i> SPEECH SPEED (à¤—à¤¤à¤¿):</span>
                             <span id="rate-val-label">1.15x</span>
                         </div>
                         <input type="range" id="voice-rate-slider" min="0.80" max="1.50" step="0.05" value="1.15">
@@ -553,7 +553,7 @@
 
                     <div class="slider-group">
                         <div class="slider-header">
-                            <span><i class="fa-solid fa-music"></i> VOICE PITCH (टोन):</span>
+                            <span><i class="fa-solid fa-music"></i> VOICE PITCH (à¤Ÿà¥‹à¤¨):</span>
                             <span id="pitch-val-label">1.00x</span>
                         </div>
                         <input type="range" id="voice-pitch-slider" min="0.7" max="1.3" step="0.05" value="1.0">
@@ -563,7 +563,7 @@
                 <!-- Test Voice & Save Bar -->
                 <div class="voice-test-bar">
                     <button type="button" class="hud-btn hud-btn-primary" id="test-voice-btn">
-                        <i class="fa-solid fa-play"></i> TEST VOICE (आवाज सुनें)
+                        <i class="fa-solid fa-play"></i> TEST VOICE (à¤†à¤µà¤¾à¤œ à¤¸à¥à¤¨à¥‡à¤‚)
                     </button>
                     <button type="button" class="hud-btn hud-btn-outline" id="save-voice-btn">
                         <i class="fa-solid fa-check"></i> APPLY MATRIX
@@ -805,7 +805,7 @@
         </aside>
     </div>
 
-    <script src="/static/js/app.js?v=7.0"></script>
+    <script src="/static/js/app.js?v=7.1"></script>
 </body>
 
 </html>

@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 from flask import Flask, render_template, request, jsonify, send_from_directory, Response, send_file
 from assistant_core import assistant_instance, SONGS_DIR, NEURAL_VOICES, is_online
@@ -269,10 +269,20 @@ def get_next_music_recommendation():
     if isinstance(history, str):
         history = [h.strip() for h in history.split(",") if h.strip()]
 
-    track = assistant_instance.get_next_recommended_track(current_title, current_artist, history)
+    try:
+        track = assistant_instance.get_next_recommended_track(current_title, current_artist, history)
+    except Exception as exc:
+        # Provider rejection is an availability issue, not an application crash.
+        app.logger.warning("Next music recommendation unavailable: %s", exc)
+        track = {"success": False, "error": "Music recommendation is temporarily unavailable."}
+
     if track and track.get("success"):
         return jsonify(track)
-    return jsonify({"success": False, "error": "Failed to get next recommended track."}), 500
+    # A provider failure or empty local library is a valid autoplay result.
+    return jsonify({
+        "success": False,
+        "error": (track or {}).get("error", "No next track is available.")
+    })
 
 
 @app.route("/api/music/play", methods=["POST"])
@@ -364,3 +374,4 @@ if __name__ == "__main__":
     port = 5000
     print(f"[Jarvis HUD] Starting Web Assistant on http://localhost:{port}")
     app.run(host="0.0.0.0", port=port, debug=False)
+

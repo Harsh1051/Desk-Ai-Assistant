@@ -1,5 +1,5 @@
-/**
- * JARVIS AI 2.0 — FRONTEND CONTROLLER & HUD VISUALIZER
+﻿/**
+ * JARVIS AI 2.0 â€” FRONTEND CONTROLLER & HUD VISUALIZER
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 statusDot.style.boxShadow = '0 0 10px #ffaa00';
             }
             if (statusText) {
-                statusText.textContent = 'OFFLINE PROTOCOL • LOCAL CORE';
+                statusText.textContent = 'OFFLINE PROTOCOL â€¢ LOCAL CORE';
                 statusText.style.color = '#ffaa00';
             }
         } else {
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 statusDot.style.boxShadow = '0 0 8px var(--neon-green)';
             }
             if (statusText) {
-                statusText.textContent = 'ONLINE • HYBRID NEURAL';
+                statusText.textContent = 'ONLINE â€¢ HYBRID NEURAL';
                 statusText.style.color = 'var(--neon-green)';
             }
         }
@@ -367,7 +367,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         state.isSpeaking = false;
         if (stopSpeakingBtn) stopSpeakingBtn.style.display = 'none';
-        setSystemState('IDLE', 'JARVIS NEURAL CORE • READY');
+        setSystemState('IDLE', 'JARVIS NEURAL CORE â€¢ READY');
     }
 
     if (stopSpeakingBtn) {
@@ -386,7 +386,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setSystemState(mode, text) {
         state.currentMode = mode;
-        if (neuralState) neuralState.textContent = text || `JARVIS NEURAL CORE • ${mode}`;
+        if (neuralState) neuralState.textContent = text || `JARVIS NEURAL CORE â€¢ ${mode}`;
         if (statusText) statusText.textContent = mode === 'IDLE' ? 'SYSTEM ONLINE' : mode;
 
         if (mode === 'LISTENING') {
@@ -448,7 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updatePersonaLabel() {
         if (!voicePersonaLabel) return;
         const personaName = voiceSettings.gender === 'male' ? 'JARVIS' : 'FRIDAY';
-        const langName = voiceSettings.lang === 'hi' ? 'हिंदी' : 'EN';
+        const langName = voiceSettings.lang === 'hi' ? 'à¤¹à¤¿à¤‚à¤¦à¥€' : 'EN';
         voicePersonaLabel.textContent = `${personaName} (${langName})`;
     }
 
@@ -481,7 +481,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 1. Add Studio Neural Voices (Human Accurate OpenAI/Google/Azure quality)
         const neuralGroup = document.createElement('optgroup');
-        neuralGroup.label = '⚡ STUDIO NEURAL VOICES (Human Quality)';
+        neuralGroup.label = 'âš¡ STUDIO NEURAL VOICES (Human Quality)';
 
         const matchingNeural = Object.values(serverNeuralVoices).filter(v => {
             return v.lang === voiceSettings.lang && v.gender === voiceSettings.gender;
@@ -492,7 +492,7 @@ document.addEventListener('DOMContentLoaded', () => {
         listToUse.forEach(v => {
             const opt = document.createElement('option');
             opt.value = v.id;
-            opt.textContent = `★ ${v.name}`;
+            opt.textContent = `â˜… ${v.name}`;
             if (v.id === voiceSettings.selectedVoiceURI) {
                 opt.selected = true;
             }
@@ -503,7 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 2. Add System / Browser Offline Fallback Voices
         if (synthVoices.length > 0) {
             const sysGroup = document.createElement('optgroup');
-            sysGroup.label = '── System Browser Voices (Offline) ──';
+            sysGroup.label = 'â”€â”€ System Browser Voices (Offline) â”€â”€';
 
             const filteredBrowser = synthVoices.filter(v => {
                 if (voiceSettings.lang === 'hi') {
@@ -551,7 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function speakBrowserFallback(cleanText) {
         if (!('speechSynthesis' in window)) {
             state.isSpeaking = false;
-            setSystemState('IDLE', 'JARVIS NEURAL CORE • READY');
+            setSystemState('IDLE', 'JARVIS NEURAL CORE â€¢ READY');
             return;
         }
 
@@ -603,12 +603,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         utterance.onend = () => {
             state.isSpeaking = false;
-            setSystemState('IDLE', 'JARVIS NEURAL CORE • READY');
+            setSystemState('IDLE', 'JARVIS NEURAL CORE â€¢ READY');
         };
 
         utterance.onerror = () => {
             state.isSpeaking = false;
-            setSystemState('IDLE', 'JARVIS NEURAL CORE • READY');
+            setSystemState('IDLE', 'JARVIS NEURAL CORE â€¢ READY');
         };
 
         window.speechSynthesis.speak(utterance);
@@ -643,12 +643,12 @@ document.addEventListener('DOMContentLoaded', () => {
         setSystemState('SPEAKING', `${voiceSettings.gender === 'male' ? 'JARVIS' : 'FRIDAY'} SPEAKING...`);
 
         // Split text into distinct sentences (periods, question marks, exclamation marks, hindi purna viram)
-        const rawChunks = cleanText.match(/[^.!?।\n]+[.!?।\n]*/g) || [cleanText];
+        const rawChunks = cleanText.match(/[^.!?à¥¤\n]+[.!?à¥¤\n]*/g) || [cleanText];
         const chunks = rawChunks.map(c => c.trim()).filter(c => c.length > 0);
 
         if (chunks.length === 0) {
             state.isSpeaking = false;
-            setSystemState('IDLE', 'JARVIS NEURAL CORE • READY');
+            setSystemState('IDLE', 'JARVIS NEURAL CORE â€¢ READY');
             return;
         }
 
@@ -698,7 +698,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (idx >= chunks.length) {
                 state.isSpeaking = false;
-                setSystemState('IDLE', 'JARVIS NEURAL CORE • READY');
+                setSystemState('IDLE', 'JARVIS NEURAL CORE â€¢ READY');
                 currentSpeechAudio = null;
                 return;
             }
@@ -743,7 +743,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }, 500); // Natural 0.5 second pause after full stop
                 } else {
                     state.isSpeaking = false;
-                    setSystemState('IDLE', 'JARVIS NEURAL CORE • READY');
+                    setSystemState('IDLE', 'JARVIS NEURAL CORE â€¢ READY');
                     currentSpeechAudio = null;
                 }
             };
@@ -846,7 +846,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="msg-sender">${senderName}</span>
                     <span class="msg-time">${msgTime}</span>
                 </div>
-                <p class="stream-text"><span class="cursor-glow">▌</span></p>
+                <p class="stream-text"><span class="cursor-glow">â–Œ</span></p>
                 <div class="rich-slot"></div>
             </div>
         `;
@@ -865,7 +865,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (tokenIdx < tokens.length) {
                 displayed += tokens[tokenIdx];
                 tokenIdx++;
-                textEl.innerHTML = `${displayed}<span class="cursor-glow">▌</span>`;
+                textEl.innerHTML = `${displayed}<span class="cursor-glow">â–Œ</span>`;
                 chatFeed.scrollTop = chatFeed.scrollHeight;
                 setTimeout(streamTokens, 16);
             } else {
@@ -950,7 +950,7 @@ document.addEventListener('DOMContentLoaded', () => {
             speakText('Connection error encountered.');
         } finally {
             if (!state.isSpeaking) {
-                setSystemState('IDLE', 'JARVIS NEURAL CORE • READY');
+                setSystemState('IDLE', 'JARVIS NEURAL CORE â€¢ READY');
             }
         }
     }
@@ -1065,7 +1065,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 state.isListening = false;
                 if (state.currentMode === 'LISTENING') {
-                    setSystemState('IDLE', 'JARVIS NEURAL CORE • READY');
+                    setSystemState('IDLE', 'JARVIS NEURAL CORE â€¢ READY');
                 }
             }
         };
@@ -1091,7 +1091,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } finally {
             state.isListening = false;
             if (!state.isSpeaking) {
-                setSystemState('IDLE', 'JARVIS NEURAL CORE • READY');
+                setSystemState('IDLE', 'JARVIS NEURAL CORE â€¢ READY');
             }
         }
     }
@@ -1105,7 +1105,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state.isListening) {
             if (recognition) recognition.stop();
             state.isListening = false;
-            setSystemState('IDLE', 'JARVIS NEURAL CORE • READY');
+            setSystemState('IDLE', 'JARVIS NEURAL CORE â€¢ READY');
             return;
         }
 
@@ -1239,7 +1239,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         currentTrackName.textContent = cleanMusicTitle(musicData.title || 'Streaming Track');
         if (currentTrackSource) {
-            currentTrackSource.textContent = `${musicData.artist || 'Universal Stream'} • ${musicData.duration ? formatAudioTime(musicData.duration) : 'Live Stream'}`;
+            currentTrackSource.textContent = `${musicData.artist || 'Universal Stream'} â€¢ ${musicData.duration ? formatAudioTime(musicData.duration) : 'Live Stream'}`;
         }
         if (trackTotalDuration && musicData.duration) {
             trackTotalDuration.textContent = formatAudioTime(musicData.duration);
@@ -1372,7 +1372,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     state.currentTrackIndex = (state.currentTrackIndex + 1) % state.songsList.length;
                     playLocalSong(state.songsList[state.currentTrackIndex]);
                 } else {
-                    currentTrackName.textContent = 'AUTOPLAY COMPLETED';
+                    currentTrackName.textContent = 'AUTOPLAY UNAVAILABLE';
+                    if (currentTrackSource) {
+                        currentTrackSource.textContent = data.error || 'No next track is currently available.';
+                    }
+                    if (musicDisc) musicDisc.classList.remove('spinning');
                 }
             }
         } catch (err) {
@@ -1720,7 +1724,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const track = state.currentTrackData;
             currentTrackName.textContent = cleanMusicTitle(track.title || 'Saved Track');
             if (currentTrackSource) {
-                currentTrackSource.textContent = `${track.artist || 'Universal Stream'} • ${track.duration ? formatAudioTime(track.duration) : 'Ready to Play'}`;
+                currentTrackSource.textContent = `${track.artist || 'Universal Stream'} â€¢ ${track.duration ? formatAudioTime(track.duration) : 'Ready to Play'}`;
             }
             if (trackTotalDuration && track.duration) {
                 trackTotalDuration.textContent = formatAudioTime(track.duration);
@@ -1925,8 +1929,8 @@ document.addEventListener('DOMContentLoaded', () => {
             let testText = "";
             if (voiceSettings.lang === 'hi') {
                 testText = voiceSettings.gender === 'male'
-                    ? "नमस्ते सर, मैं जार्विस हूँ। हिंदी और अंग्रेज़ी वॉयस मॉडल सक्रिय है।"
-                    : "नमस्ते! मैं फ्राइडे हूँ। मैं आपकी सहायता के लिए पूरी तरह तैयार हूँ।";
+                    ? "à¤¨à¤®à¤¸à¥à¤¤à¥‡ à¤¸à¤°, à¤®à¥ˆà¤‚ à¤œà¤¾à¤°à¥à¤µà¤¿à¤¸ à¤¹à¥‚à¤à¥¤ à¤¹à¤¿à¤‚à¤¦à¥€ à¤”à¤° à¤…à¤‚à¤—à¥à¤°à¥‡à¤œà¤¼à¥€ à¤µà¥‰à¤¯à¤¸ à¤®à¥‰à¤¡à¤² à¤¸à¤•à¥à¤°à¤¿à¤¯ à¤¹à¥ˆà¥¤"
+                    : "à¤¨à¤®à¤¸à¥à¤¤à¥‡! à¤®à¥ˆà¤‚ à¤«à¥à¤°à¤¾à¤‡à¤¡à¥‡ à¤¹à¥‚à¤à¥¤ à¤®à¥ˆà¤‚ à¤†à¤ªà¤•à¥€ à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤•à¥‡ à¤²à¤¿à¤ à¤ªà¥‚à¤°à¥€ à¤¤à¤°à¤¹ à¤¤à¥ˆà¤¯à¤¾à¤° à¤¹à¥‚à¤à¥¤";
             } else {
                 testText = voiceSettings.gender === 'male'
                     ? "Greetings, Sir. Jarvis neural voice matrix is online and fully operational."
@@ -1948,7 +1952,7 @@ document.addEventListener('DOMContentLoaded', () => {
             voiceSettingsModal.classList.remove('active');
 
             const confirmMsg = voiceSettings.lang === 'hi'
-                ? "वॉयस सेटिंग्स सफलतापूर्वक सेव हो गई हैं।"
+                ? "à¤µà¥‰à¤¯à¤¸ à¤¸à¥‡à¤Ÿà¤¿à¤‚à¤—à¥à¤¸ à¤¸à¤«à¤²à¤¤à¤¾à¤ªà¥‚à¤°à¥à¤µà¤• à¤¸à¥‡à¤µ à¤¹à¥‹ à¤—à¤ˆ à¤¹à¥ˆà¤‚à¥¤"
                 : "Voice matrix settings saved successfully.";
             speakText(confirmMsg);
         });
@@ -2237,7 +2241,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (show) {
                 mmDesignBadge.style.display = 'inline-flex';
                 if (mmDesignName) {
-                    mmDesignName.textContent = `${activeGenDesign.title.split(' ')[0]} ${activeGenDesign.title.split(' ')[1] || ''} • ${activeGenDesign.palette.name}`;
+                    mmDesignName.textContent = `${activeGenDesign.title.split(' ')[0]} ${activeGenDesign.title.split(' ')[1] || ''} â€¢ ${activeGenDesign.palette.name}`;
                 }
             } else {
                 mmDesignBadge.style.display = 'none';
@@ -2845,7 +2849,7 @@ document.addEventListener('DOMContentLoaded', () => {
             currentItem.innerHTML = `
                 <div class="mm-item-info">
                     <span class="mm-item-title"><i class="fa-solid fa-compact-disc"></i> ${cleanMusicTitle(state.currentTrackData.title)}</span>
-                    <span class="mm-item-artist">${state.currentTrackData.artist || 'Universal Stream'} • PLAYING</span>
+                    <span class="mm-item-artist">${state.currentTrackData.artist || 'Universal Stream'} â€¢ PLAYING</span>
                 </div>
                 <i class="fa-solid fa-volume-high mm-item-play-icon"></i>
             `;
@@ -3073,4 +3077,5 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
 

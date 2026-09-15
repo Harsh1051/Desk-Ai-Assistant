@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "last_updated": "2026-08-21 21:10:30.708181",
+  "last_updated": "2026-09-15 22:04:29.259290",
   "memory_stats": {
     "total_learned": 3,
     "user_taught": 1,
@@ -65,13 +65,13 @@
     }
   },
   "music_taste": {
-    "total_listened": 139,
+    "total_listened": 152,
     "favorite_artists": {
       "Sony Music India": 19,
       "TheGoodVibe": 3,
       "CUMBIAS VIEJITAS": 2,
-      "Rehaan Records": 13,
-      "Settle": 9,
+      "Rehaan Records": 16,
+      "Settle": 12,
       "Arijit Singh": 1,
       "KRSNA": 6,
       "test": 1,
@@ -98,20 +98,65 @@
       "Diljit Dosanjh": 5,
       "Good Vibes": 3,
       "Local Audio Vault": 2,
-      "Grow Music": 3
+      "Grow Music": 3,
+      "Google Play": 2,
+      "SHUBH": 2,
+      "Dierks Bentley": 3
     },
     "favorite_genres": {
       "bollywood": 22,
       "romantic": 26,
-      "punjabi": 23,
-      "lofi": 15,
-      "rap": 15,
+      "punjabi": 28,
+      "lofi": 18,
+      "rap": 18,
       "devotional": 5,
       "sad": 2,
       "party": 3,
       "pop": 3
     },
     "recent_tracks": [
+      {
+        "title": "Dierks Bentley - Settle For A Slowdown",
+        "artist": "Dierks Bentley",
+        "query": "Settle best hits",
+        "genres": [],
+        "played_at": "2026-09-15 22:04:29"
+      },
+      {
+        "title": "For A Reason Karan Aujla",
+        "artist": "Rehaan Records",
+        "query": "top trending punjabi song",
+        "genres": [
+          "punjabi"
+        ],
+        "played_at": "2026-09-15 22:01:14"
+      },
+      {
+        "title": "Chill Lofi Mix [chill lo-fi hip hop beats]",
+        "artist": "Settle",
+        "query": "lofi chill beats",
+        "genres": [
+          "lofi",
+          "rap"
+        ],
+        "played_at": "2026-09-09 22:53:29"
+      },
+      {
+        "title": "Shubh - Sohniye",
+        "artist": "SHUBH",
+        "query": "प्ले रोमेंटिक ।",
+        "genres": [
+          "punjabi"
+        ],
+        "played_at": "2026-09-09 22:52:57"
+      },
+      {
+        "title": "Music on Google Play",
+        "artist": "Google Play",
+        "query": "प्ले म्यूसिक।",
+        "genres": [],
+        "played_at": "2026-09-09 22:52:37"
+      },
       {
         "title": "New Song 2026",
         "artist": "Grow Music ",
@@ -204,15 +249,6 @@
         "played_at": "2026-08-21 16:28:24"
       },
       {
-        "title": "For A Reason Karan Aujla",
-        "artist": "Rehaan Records",
-        "query": "Rehaan Records best hits",
-        "genres": [
-          "punjabi"
-        ],
-        "played_at": "2026-08-21 16:28:12"
-      },
-      {
         "title": "Justin Bieber - Ghost",
         "artist": "Justin Bieber",
         "query": "Settle best hits",
@@ -220,16 +256,6 @@
           "pop"
         ],
         "played_at": "2026-08-21 16:24:11"
-      },
-      {
-        "title": "Chill Lofi Mix [chill lo-fi hip hop beats]",
-        "artist": "Settle",
-        "query": "lofi chill relax song",
-        "genres": [
-          "lofi",
-          "rap"
-        ],
-        "played_at": "2026-08-21 16:24:05"
       },
       {
         "title": "Toh Phir Aao - New Version",
@@ -339,34 +365,13 @@
           "bollywood"
         ],
         "played_at": "2026-08-21 15:40:30"
-      },
-      {
-        "title": "Meri Saans Saans Mere Yaar Ke Liye Hai",
-        "artist": "Neeraj PBH Collection",
-        "query": "प्ले मेरी सांस सांस मेरे यार के लिए",
-        "genres": [],
-        "played_at": "2026-08-20 22:37:42"
-      },
-      {
-        "title": "Adele - Hello",
-        "artist": "Adele",
-        "query": "hello",
-        "genres": [],
-        "played_at": "2026-08-20 22:33:16"
-      },
-      {
-        "title": "Hookah Bar",
-        "artist": "T-Series",
-        "query": "hookah bar",
-        "genres": [],
-        "played_at": "2026-08-20 22:31:50"
       }
     ],
     "learned_keywords": {
       "bollywood melodious hit song": 5,
       "next": 1,
       "best bollywood song": 5,
-      "top trending punjabi song": 7,
+      "top trending punjabi song": 10,
       "rehaan records songs": 5,
       "thegoodvibe songs": 2,
       "lofi chill relax song": 3,
@@ -381,7 +386,7 @@
       "hookah bar": 5,
       "hello": 6,
       "adele songs": 5,
-      "lofi chill beats": 6,
+      "lofi chill beats": 9,
       "प्ले ए 90'एस रोमांटिक": 3,
       "तुम मुझे कुछ चुटकुले": 2,
       "प्ले अच्छा": 2,
@@ -397,14 +402,16 @@
       "t-series best hits": 1,
       "sony music india songs": 3,
       "settle songs": 4,
-      "settle best hits": 3,
+      "settle best hits": 6,
       "top punjabi hit song": 4,
       "rehaan records best hits": 1,
       "diljit dosanjh hit track": 1,
       "diljit dosanjh songs": 1,
       "trending global hit song": 3,
       "sony music india hit track": 3,
-      "best melody romantic song": 3
+      "best melody romantic song": 3,
+      "प्ले म्यूसिक।": 2,
+      "प्ले रोमेंटिक ।": 2
     }
   }
 }
