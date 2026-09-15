@@ -42,4 +42,4 @@ desktop.ini
 
 # Environments & Secret configs
 .env
-.env.local
+.env.local

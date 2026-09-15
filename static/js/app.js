@@ -1308,40 +1308,122 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    async function searchAndPlaySong(query) {
-        if (!query || !query.trim()) return;
-        const q = query.trim();
-        currentTrackName.textContent = `SEARCHING: ${q}...`;
-        if (currentTrackSource) currentTrackSource.textContent = 'Contacting Universal Audio Cloud...';
+    // async function searchAndPlaySong(query) {
+    //     if (!query || !query.trim()) return;
+    //     const q = query.trim();
+    //     currentTrackName.textContent = `SEARCHING: ${q}...`;
+    //     if (currentTrackSource) currentTrackSource.textContent = 'Contacting Universal Audio Cloud...';
 
-        try {
-            const res = await fetch('/api/music/search-and-play', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ query: q })
-            });
-            const data = await res.json();
-            if (data.success && data.stream_url) {
-                playDynamicStream(data);
-                appendMessage('JARVIS', `Streaming "${data.title}" by ${data.artist} on your cyber audio deck.`);
-            } else {
-                currentTrackName.textContent = `TRACK NOT FOUND`;
-                if (currentTrackSource) currentTrackSource.textContent = 'Try another song title or artist';
-                appendMessage('JARVIS', `Could not find an online stream for "${q}".`);
-            }
-        } catch (err) {
-            console.warn('Online stream failed, falling back to local library:', err);
-            if (state.songsList && state.songsList.length > 0) {
-                const match = state.songsList.find(s => s.toLowerCase().includes(q.toLowerCase())) || state.songsList[0];
-                playLocalSong(match);
-                appendMessage('JARVIS', `[Offline Protocol] Streaming local library track "${match}".`);
-            } else {
-                currentTrackName.textContent = `OFFLINE: NO LOCAL TRACKS`;
-                if (currentTrackSource) currentTrackSource.textContent = 'Add MP3 files to the songs/ folder';
-                appendMessage('JARVIS', `[Offline Protocol] Offline mode active. Add MP3 files to the songs/ folder for local playback.`);
-            }
-        }
+    //     try {
+    //         const res = await fetch('/api/music/search-and-play', {
+    //             method: 'POST',
+    //             headers: { 'Content-Type': 'application/json' },
+    //             body: JSON.stringify({ query: q })
+    //         });
+    //         const data = await res.json();
+    //         if (data.success && data.stream_url) {
+    //             playDynamicStream(data);
+    //             appendMessage('JARVIS', `Streaming "${data.title}" by ${data.artist} on your cyber audio deck.`);
+    //         } else {
+    //             currentTrackName.textContent = `TRACK NOT FOUND`;
+    //             if (currentTrackSource) currentTrackSource.textContent = 'Try another song title or artist';
+    //             appendMessage('JARVIS', `Could not find an online stream for "${q}".`);
+    //         }
+    //     } catch (err) {
+    //         console.warn('Online stream failed, falling back to local library:', err);
+    //         if (state.songsList && state.songsList.length > 0) {
+    //             const match = state.songsList.find(s => s.toLowerCase().includes(q.toLowerCase())) || state.songsList[0];
+    //             playLocalSong(match);
+    //             appendMessage('JARVIS', `[Offline Protocol] Streaming local library track "${match}".`);
+    //         } else {
+    //             currentTrackName.textContent = `OFFLINE: NO LOCAL TRACKS`;
+    //             if (currentTrackSource) currentTrackSource.textContent = 'Add MP3 files to the songs/ folder';
+    //             appendMessage('JARVIS', `[Offline Protocol] Offline mode active. Add MP3 files to the songs/ folder for local playback.`);
+    //         }
+    //     }
+    // }
+
+    async function searchAndPlaySong(query) {
+    if (!query || !query.trim()) return;
+
+    const q = query.trim();
+
+    currentTrackName.textContent = `SEARCHING: ${q}...`;
+
+    if (currentTrackSource) {
+        currentTrackSource.textContent =
+            'Contacting Universal Audio Cloud...';
     }
+
+    try {
+        const res = await fetch('/api/music/search-and-play', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                query: q
+            })
+        });
+
+        // IMPORTANT:
+        // Don't silently treat server errors as successful responses.
+        if (!res.ok) {
+            const errorText = await res.text();
+
+            throw new Error(
+                `Music API failed (${res.status}): ${errorText}`
+            );
+        }
+
+        const data = await res.json();
+
+        console.log('[MUSIC SEARCH] API response:', data);
+
+        if (data.success && data.stream_url) {
+
+            // ✅ Online stream
+            playDynamicStream(data);
+
+            appendMessage(
+                'JARVIS',
+                `Streaming "${data.title}" by ${data.artist} on your cyber audio deck.`
+            );
+
+            return;
+        }
+
+        // ❌ API responded but didn't provide a stream
+        currentTrackName.textContent = 'TRACK NOT FOUND';
+
+        if (currentTrackSource) {
+            currentTrackSource.textContent =
+                data.error || 'No online stream available';
+        }
+
+        appendMessage(
+            'JARVIS',
+            `Could not find an online stream for "${q}".`
+        );
+
+    } catch (err) {
+
+        // ❌ DO NOT PLAY LOCAL MUSIC
+        console.error('[MUSIC SEARCH] Online stream failed:', err);
+
+        currentTrackName.textContent = 'ONLINE STREAM FAILED';
+
+        if (currentTrackSource) {
+            currentTrackSource.textContent =
+                'Online music service unavailable';
+        }
+
+        appendMessage(
+            'JARVIS',
+            `Unable to stream "${q}" online. Please try again.`
+        );
+    }
+}
 
     async function fetchAndPlayNextRecommendation() {
         currentTrackName.textContent = 'AUTOPLAYING NEXT TRACK...';

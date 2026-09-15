@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "last_updated": "2026-09-15 22:04:29.259290",
+  "last_updated": "2026-09-15 23:43:13.169389",
   "memory_stats": {
     "total_learned": 3,
     "user_taught": 1,
@@ -65,7 +65,7 @@
     }
   },
   "music_taste": {
-    "total_listened": 152,
+    "total_listened": 155,
     "favorite_artists": {
       "Sony Music India": 19,
       "TheGoodVibe": 3,
@@ -81,7 +81,7 @@
       "Dard Bhare Songs": 2,
       "SuperHit Gaane": 2,
       "Neeraj PBH Collection": 3,
-      "T-Series": 12,
+      "T-Series": 15,
       "Adele": 11,
       "SAM Mashup": 3,
       "uttam kewat": 2,
@@ -115,6 +115,13 @@
       "pop": 3
     },
     "recent_tracks": [
+      {
+        "title": "Hookah Bar",
+        "artist": "T-Series",
+        "query": "hookah bar",
+        "genres": [],
+        "played_at": "2026-09-15 23:43:13"
+      },
       {
         "title": "Dierks Bentley - Settle For A Slowdown",
         "artist": "Dierks Bentley",
@@ -356,15 +363,6 @@
           "bollywood"
         ],
         "played_at": "2026-08-21 15:41:02"
-      },
-      {
-        "title": "best funny chutkule Hindi comedy jokes",
-        "artist": "uttam kewat",
-        "query": "तुम मुझे कुछ चुटकुले",
-        "genres": [
-          "bollywood"
-        ],
-        "played_at": "2026-08-21 15:40:30"
       }
     ],
     "learned_keywords": {
@@ -383,7 +381,7 @@
       "प्ले बहुत प्यार करते हैं सनम": 2,
       "प्ले बहुत प्यार करते हैं सनम मेल वर्जन": 2,
       "प्ले मेरी सांस सांस मेरे यार के लिए": 3,
-      "hookah bar": 5,
+      "hookah bar": 8,
       "hello": 6,
       "adele songs": 5,
       "lofi chill beats": 9,
