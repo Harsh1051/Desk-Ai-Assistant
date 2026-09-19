@@ -705,84 +705,103 @@ class AssistantCore:
             
         return clean
 
-    def search_and_stream_music(self, query):
-        """Searches and extracts audio stream with automatic offline local fallback."""
-        import yt_dlp
-        import urllib.parse
+   def search_and_stream_music(self, query):
+    import yt_dlp
+    import urllib.parse
+    import traceback
 
-        if not hasattr(self, '_music_cache'):
-            self._music_cache = {}
+    q_clean = query.strip().lower()
 
-        q_clean = query.strip().lower()
-        if q_clean in self._music_cache:
-            return self._music_cache[q_clean]
+    if q_clean in self._music_cache:
+        return self._music_cache[q_clean]
 
-        # If internet is not reachable, resolve directly from local library
-        if not is_online():
+    # Check HTTPS connectivity
+    if not is_online():
+        print(f"[Music] Internet check failed for query: {query}")
+        return self.get_offline_local_track(query)
+
+    ydl_opts = {
+        'format': 'bestaudio[ext=m4a]/bestaudio/best',
+        'noplaylist': True,
+        'quiet': False,
+        'no_warnings': False,
+        'default_search': 'ytsearch1',
+        'skip_download': True,
+        'socket_timeout': 15,
+        'retries': 2,
+        'extractor_retries': 2,
+    }
+
+    try:
+        print(f"[Music] Searching YouTube: {query}")
+
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(
+                f"ytsearch1:{query}",
+                download=False
+            )
+
+        entries = info.get("entries") or []
+
+        if not entries:
+            print(f"[Music] No results found for: {query}")
             return self.get_offline_local_track(query)
 
-        ydl_opts = {
-            'format': 'bestaudio[ext=m4a]/bestaudio/best',
-            'noplaylist': True,
-            'quiet': True,
-            'default_search': 'ytsearch1',
-            'no_warnings': True,
-            'skip_download': True,
-            # Fail quickly when a provider is unavailable. This keeps a
-            # production worker alive long enough to return its fallback.
-            'socket_timeout': 10,
-            'retries': 1,
-            'extractor_retries': 1,
-            'extractor_args': {'youtube': {'player_client': ['android', 'ios']}}
+        entry = entries[0]
+
+        raw_url = entry.get("url")
+        raw_title = entry.get("title", query)
+
+        if not raw_url:
+            raise RuntimeError("yt-dlp returned no stream URL")
+
+        title = self.clean_music_title(raw_title, query)
+
+        artist = (
+            entry.get("uploader")
+            or entry.get("channel")
+            or "Artist"
+        )
+
+        thumbnail = entry.get("thumbnail")
+        duration = entry.get("duration", 0)
+
+        proxy_stream_url = (
+            "/api/music/proxy?url="
+            + urllib.parse.quote(raw_url, safe="")
+        )
+
+        result = {
+            "success": True,
+            "title": title,
+            "raw_title": raw_title,
+            "artist": artist,
+            "thumbnail": thumbnail,
+            "duration": duration,
+            "stream_url": proxy_stream_url,
+            "raw_url": raw_url,
+            "query": query,
+            "source": "Universal Stream",
+            "offline": False
         }
 
-        try:
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(f"ytsearch1:{query}", download=False)
-                if 'entries' in info and len(info['entries']) > 0:
-                    entry = info['entries'][0]
-                    raw_url = entry.get('url')
-                    raw_title = entry.get('title', query)
-                    title = self.clean_music_title(raw_title, query)
-                    artist = entry.get('uploader') or entry.get('channel') or "Artist"
-                    thumbnail = entry.get('thumbnail')
-                    duration = entry.get('duration', 0)
+        self._music_cache[q_clean] = result
 
-                    # Proxy URL through Flask server to prevent 403 Forbidden and CORS issues
-                    proxy_stream_url = f"/api/music/proxy?url={urllib.parse.quote(raw_url)}"
+        print(f"[Music] SUCCESS: {raw_title}")
+        print(f"[Music] Stream URL available: {bool(raw_url)}")
 
-                    res = {
-                        "success": True,
-                        "title": title,
-                        "raw_title": raw_title,
-                        "artist": artist,
-                        "thumbnail": thumbnail,
-                        "duration": duration,
-                        "stream_url": proxy_stream_url,
-                        "raw_url": raw_url,
-                        "query": query,
-                        "source": "Universal Stream",
-                        "offline": False
-                    }
-                    self._music_cache[q_clean] = res
-                    try:
-                        self.memory_learner.record_music_taste(title, artist, query)
-                    except Exception:
-                        pass
-                    return res
-        except Exception as e:
-            import traceback
+        return result
 
-            print("=" * 80)
-            print("[Music] ONLINE MUSIC SEARCH FAILED")
-            print(f"[Music] Query: {query}")
-            print(f"[Music] Error type: {type(e).__name__}")
-            print(f"[Music] Error: {e}")
-            traceback.print_exc()
-            print("=" * 80)
+    except Exception as e:
+        print("=" * 80)
+        print("[Music] ONLINE MUSIC SEARCH FAILED")
+        print(f"[Music] Query: {query}")
+        print(f"[Music] Error type: {type(e).__name__}")
+        print(f"[Music] Error: {e}")
+        traceback.print_exc()
+        print("=" * 80)
 
-            return self.get_offline_local_track(query)
-
+        return self.get_offline_local_track(query)
 
     def search_multiple_songs(self, query, count=5):
         """Searches YouTube and returns multiple song candidates for building dynamic queues."""
