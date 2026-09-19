@@ -1,28 +1,64 @@
-# Database system files
-ibdata1
-ib_logfile0
-ib_logfile1
-*.sqlite3
-*.db
+# =========================================================
+# JARVIS / DESK AI ASSISTANT - GITIGNORE
+# =========================================================
 
-# Python
+# --- 1. Environment Variables, Secrets & API Keys ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+*.crt
+credentials.json
+client_secret*.json
+token.json
+token.pickle
+
+# --- 2. Python Bytecode & Runtime Artifacts ---
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
+*.manifest
+*.spec
 
-# Virtual environments
+# --- 3. Virtual Environments ---
 env/
 venv/
 ENV/
+env.bak/
+venv.bak/
+.venv/
 
-# Python build/package files
+# --- 4. Database Files & Caches ---
+*.db
+*.sqlite
+*.sqlite3
+ibdata1
+ib_logfile0
+ib_logfile1
+
+# --- 5. Logs & Temporary Debug Files ---
+*.log
+logs/
+temp/
+tmp/
+scratch/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- 6. Python Packaging, Builds & Tests ---
 build/
 develop-eggs/
 dist/
+downloads/
 eggs/
 .eggs/
+lib/
+lib64/
 parts/
 sdist/
 var/
@@ -30,16 +66,34 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
 
-# Logs & Temporary files
-*.log
-scratch/
-
-# OS specific files
+# --- 7. IDE, Editor & OS Files ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
 Thumbs.db
 desktop.ini
-.DS_Store
+$RECYCLE.BIN/
 
-# Environments & Secret configs
-.env
-.env.local
+# --- 8. Unrelated Personal & Office Documents ---
+*.docx
+*.doc
+*.xlsx
+*.xls
+*.pdf
+test.csv
+
+# --- 9. Large Media & Audio Files (Prevents repo bloat) ---
+# Note: Streaming happens via API/proxies; avoid committing raw mp3/wav files
+*.wav
+*.flac
+*.m4a
+*.aac
+*.ogg
