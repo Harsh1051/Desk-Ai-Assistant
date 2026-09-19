@@ -445,6 +445,8 @@ class AssistantCore:
         self.songs_dir = SONGS_DIR
         self.voice_enabled = True
         self.memory_learner = NeuralMemoryLearner()
+        self._music_cache = {}
+        self._k_cache = {}
         self._init_tts()
 
     def generate_neural_audio(self, text, voice="en-US-ChristopherNeural", rate=0, pitch=0):
@@ -642,11 +644,11 @@ class AssistantCore:
             filepath = os.path.join(screenshots_dir, filename)
             
             try:
-                import pyautogui
+                pyautogui = __import__("pyautogui")
                 screenshot = pyautogui.screenshot()
                 screenshot.save(filepath)
             except Exception:
-                from PIL import ImageGrab
+                ImageGrab = __import__("PIL.ImageGrab", fromlist=["ImageGrab"]).ImageGrab
                 screenshot = ImageGrab.grab()
                 screenshot.save(filepath)
                 
@@ -705,103 +707,106 @@ class AssistantCore:
             
         return clean
 
-   def search_and_stream_music(self, query):
-    import yt_dlp
-    import urllib.parse
-    import traceback
+    def search_and_stream_music(self, query):
+        import yt_dlp
+        import urllib.parse
+        import traceback
 
-    q_clean = query.strip().lower()
+        q_clean = query.strip().lower()
 
-    if q_clean in self._music_cache:
-        return self._music_cache[q_clean]
+        if not hasattr(self, '_music_cache'):
+            self._music_cache = {}
 
-    # Check HTTPS connectivity
-    if not is_online():
-        print(f"[Music] Internet check failed for query: {query}")
-        return self.get_offline_local_track(query)
+        if q_clean in self._music_cache:
+            return self._music_cache[q_clean]
 
-    ydl_opts = {
-        'format': 'bestaudio[ext=m4a]/bestaudio/best',
-        'noplaylist': True,
-        'quiet': False,
-        'no_warnings': False,
-        'default_search': 'ytsearch1',
-        'skip_download': True,
-        'socket_timeout': 15,
-        'retries': 2,
-        'extractor_retries': 2,
-    }
-
-    try:
-        print(f"[Music] Searching YouTube: {query}")
-
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(
-                f"ytsearch1:{query}",
-                download=False
-            )
-
-        entries = info.get("entries") or []
-
-        if not entries:
-            print(f"[Music] No results found for: {query}")
+        # Check HTTPS connectivity
+        if not is_online():
+            print(f"[Music] Internet check failed for query: {query}")
             return self.get_offline_local_track(query)
 
-        entry = entries[0]
-
-        raw_url = entry.get("url")
-        raw_title = entry.get("title", query)
-
-        if not raw_url:
-            raise RuntimeError("yt-dlp returned no stream URL")
-
-        title = self.clean_music_title(raw_title, query)
-
-        artist = (
-            entry.get("uploader")
-            or entry.get("channel")
-            or "Artist"
-        )
-
-        thumbnail = entry.get("thumbnail")
-        duration = entry.get("duration", 0)
-
-        proxy_stream_url = (
-            "/api/music/proxy?url="
-            + urllib.parse.quote(raw_url, safe="")
-        )
-
-        result = {
-            "success": True,
-            "title": title,
-            "raw_title": raw_title,
-            "artist": artist,
-            "thumbnail": thumbnail,
-            "duration": duration,
-            "stream_url": proxy_stream_url,
-            "raw_url": raw_url,
-            "query": query,
-            "source": "Universal Stream",
-            "offline": False
+        ydl_opts = {
+            'format': 'bestaudio[ext=m4a]/bestaudio/best',
+            'noplaylist': True,
+            'quiet': False,
+            'no_warnings': False,
+            'default_search': 'ytsearch1',
+            'skip_download': True,
+            'socket_timeout': 15,
+            'retries': 2,
+            'extractor_retries': 2,
         }
 
-        self._music_cache[q_clean] = result
+        try:
+            print(f"[Music] Searching YouTube: {query}")
 
-        print(f"[Music] SUCCESS: {raw_title}")
-        print(f"[Music] Stream URL available: {bool(raw_url)}")
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(
+                    f"ytsearch1:{query}",
+                    download=False
+                )
 
-        return result
+            entries = info.get("entries") or []
 
-    except Exception as e:
-        print("=" * 80)
-        print("[Music] ONLINE MUSIC SEARCH FAILED")
-        print(f"[Music] Query: {query}")
-        print(f"[Music] Error type: {type(e).__name__}")
-        print(f"[Music] Error: {e}")
-        traceback.print_exc()
-        print("=" * 80)
+            if not entries:
+                print(f"[Music] No results found for: {query}")
+                return self.get_offline_local_track(query)
 
-        return self.get_offline_local_track(query)
+            entry = entries[0]
+
+            raw_url = entry.get("url")
+            raw_title = entry.get("title", query)
+
+            if not raw_url:
+                raise RuntimeError("yt-dlp returned no stream URL")
+
+            title = self.clean_music_title(raw_title, query)
+
+            artist = (
+                entry.get("uploader")
+                or entry.get("channel")
+                or "Artist"
+            )
+
+            thumbnail = entry.get("thumbnail")
+            duration = entry.get("duration", 0)
+
+            proxy_stream_url = (
+                "/api/music/proxy?url="
+                + urllib.parse.quote(raw_url, safe="")
+            )
+
+            result = {
+                "success": True,
+                "title": title,
+                "raw_title": raw_title,
+                "artist": artist,
+                "thumbnail": thumbnail,
+                "duration": duration,
+                "stream_url": proxy_stream_url,
+                "raw_url": raw_url,
+                "query": query,
+                "source": "Universal Stream",
+                "offline": False
+            }
+
+            self._music_cache[q_clean] = result
+
+            print(f"[Music] SUCCESS: {raw_title}")
+            print(f"[Music] Stream URL available: {bool(raw_url)}")
+
+            return result
+
+        except Exception as e:
+            print("=" * 80)
+            print("[Music] ONLINE MUSIC SEARCH FAILED")
+            print(f"[Music] Query: {query}")
+            print(f"[Music] Error type: {type(e).__name__}")
+            print(f"[Music] Error: {e}")
+            traceback.print_exc()
+            print("=" * 80)
+
+            return self.get_offline_local_track(query)
 
     def search_multiple_songs(self, query, count=5):
         """Searches YouTube and returns multiple song candidates for building dynamic queues."""
