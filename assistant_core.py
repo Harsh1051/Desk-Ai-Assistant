@@ -807,42 +807,60 @@ class AssistantCore:
             }
 
     def _search_jiosaavn_stream(self, query):
-        """Searches JioSaavn cloud catalog. Lightning fast (~200ms) for Bollywood, Indian, Punjabi, and Pop music."""
+        """Searches JioSaavn cloud catalog and extracts full 320kbps audio via perma_url."""
         import urllib.request
         import urllib.parse
         import json
         import html
-        q_enc = urllib.parse.quote(query)
-        url = f"https://www.jiosaavn.com/api.php?__call=search.getResults&_format=json&n=3&p=1&q={q_enc}&_marker=0&ctx=android"
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
-        with urllib.request.urlopen(req, timeout=3) as r:
-            data = json.loads(r.read().decode('utf-8'))
-            results = data.get('results') or []
-            if not results:
-                return None
-            first = results[0]
-            media_url = first.get('media_preview_url')
-            if not media_url:
-                return None
-            raw_title = html.unescape(first.get('song') or first.get('title') or query)
-            artist = html.unescape(first.get('singers') or first.get('primary_artists') or "Artist")
-            image = first.get('image') or ""
-            duration = int(first.get('duration') or 0)
-            return {
-                "title": self.clean_music_title(raw_title, query),
-                "raw_title": raw_title,
-                "artist": artist,
-                "thumbnail": image,
-                "duration": duration,
-                "raw_url": media_url,
-                "source": "Cloud Audio Stream"
-            }
+        import yt_dlp
+
+        try:
+            q_enc = urllib.parse.quote(query)
+            url = f"https://www.jiosaavn.com/api.php?__call=search.getResults&_format=json&n=2&p=1&q={q_enc}&_marker=0&ctx=android"
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
+            with urllib.request.urlopen(req, timeout=3) as r:
+                data = json.loads(r.read().decode('utf-8'))
+                results = data.get('results') or []
+                if not results:
+                    return None
+                first = results[0]
+                perma_url = first.get('perma_url')
+                if not perma_url:
+                    return None
+
+            with yt_dlp.YoutubeDL({'quiet': True, 'skip_download': True, 'socket_timeout': 5}) as ydl:
+                info = ydl.extract_info(perma_url, download=False)
+                raw_url = info.get('url')
+                if not raw_url:
+                    formats = info.get('formats') or []
+                    for f in reversed(formats):
+                        if f.get('url'):
+                            raw_url = f.get('url')
+                            break
+                if not raw_url:
+                    return None
+
+                raw_title = html.unescape(first.get('song') or first.get('title') or query)
+                artist = html.unescape(first.get('singers') or first.get('primary_artists') or "Artist")
+                image = first.get('image') or ""
+                duration = int(first.get('duration') or info.get('duration') or 0)
+                return {
+                    "title": self.clean_music_title(raw_title, query),
+                    "raw_title": raw_title,
+                    "artist": artist,
+                    "thumbnail": image,
+                    "duration": duration,
+                    "raw_url": raw_url,
+                    "source": "JioSaavn Stream"
+                }
+        except Exception as e:
+            print(f"[Music] JioSaavn extraction error: {e}")
+            return None
 
     def search_and_stream_music(self, query):
         """Multi-provider resilient cloud music engine with ultra-low latency.
-        Tier 1 (Instant ~200ms): Fast Cloud Catalog (JioSaavn)
-        Tier 2 (Parallel ~1-2s): YouTube + SoundCloud via ThreadPoolExecutor
-        Tier 3: Local Library Fallback
+        Runs JioSaavn and SoundCloud concurrently via ThreadPoolExecutor.
+        Whichever returns a verified 206 stream first is played.
         """
         import urllib.parse
         import concurrent.futures
@@ -857,47 +875,46 @@ class AssistantCore:
 
         track_data = None
 
-        # 1. Tier 1: Instant Cloud Catalog (~200ms)
+        # 1. Parallel Search: JioSaavn + SoundCloud concurrently (~1s)
         try:
-            track_data = self._search_jiosaavn_stream(query)
-        except Exception as e:
-            print(f"[Music] Fast catalog search error: {e}")
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+                jio_future = executor.submit(self._search_jiosaavn_stream, query)
+                sc_future = executor.submit(self._search_soundcloud_stream, query)
 
-        # 2. Tier 2: Parallel YouTube + SoundCloud (if fast catalog didn't have it)
-        if not track_data:
-            print(f"[Music] Fast catalog miss. Launching parallel YouTube & SoundCloud search for: {query}")
-            try:
-                with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
-                    yt_future = executor.submit(self._search_youtube_stream, query)
-                    sc_future = executor.submit(self._search_soundcloud_stream, query)
+                done, not_done = concurrent.futures.wait(
+                    [jio_future, sc_future],
+                    timeout=5,
+                    return_when=concurrent.futures.FIRST_COMPLETED
+                )
 
-                    # Wait for whichever finishes first with a valid track
-                    done, not_done = concurrent.futures.wait(
-                        [yt_future, sc_future],
-                        timeout=4,
-                        return_when=concurrent.futures.FIRST_COMPLETED
-                    )
+                for f in done:
+                    try:
+                        res = f.result()
+                        if res and res.get("raw_url"):
+                            track_data = res
+                            break
+                    except Exception:
+                        pass
 
-                    for f in done:
+                if not track_data and not_done:
+                    for f in not_done:
                         try:
-                            res = f.result()
+                            res = f.result(timeout=3)
                             if res and res.get("raw_url"):
                                 track_data = res
                                 break
                         except Exception:
                             pass
+        except Exception as e:
+            print(f"[Music] Parallel cloud search error: {e}")
 
-                    if not track_data and not_done:
-                        for f in not_done:
-                            try:
-                                res = f.result(timeout=2)
-                                if res and res.get("raw_url"):
-                                    track_data = res
-                                    break
-                            except Exception:
-                                pass
+        # 2. Fallback: YouTube search
+        if not track_data:
+            try:
+                print(f"[Music] Attempting YouTube fallback: {query}")
+                track_data = self._search_youtube_stream(query)
             except Exception as e:
-                print(f"[Music] Parallel search error: {e}")
+                print(f"[Music] YouTube search fallback failed: {e}")
 
         # If any online provider succeeded:
         if track_data and track_data.get("raw_url"):
@@ -930,87 +947,49 @@ class AssistantCore:
         return self.get_offline_local_track(query)
 
     def search_multiple_songs(self, query, count=5):
-        """Searches multi-provider catalog with ultra-fast response for building dynamic queues."""
-        import urllib.request
+        """Searches multi-provider catalog with ultra-fast response for building dynamic queues using SoundCloud."""
+        import yt_dlp
         import urllib.parse
-        import json
-        import html
 
         results = []
-
-        # 1. Fast Cloud Catalog (~250ms)
         try:
-            q_enc = urllib.parse.quote(query)
-            url = f"https://www.jiosaavn.com/api.php?__call=search.getResults&_format=json&n={count}&p=1&q={q_enc}&_marker=0&ctx=android"
-            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
-            with urllib.request.urlopen(req, timeout=3) as r:
-                data = json.loads(r.read().decode('utf-8'))
-                raw_results = data.get('results') or []
-                for item in raw_results[:count]:
-                    media_url = item.get('media_preview_url')
-                    if not media_url:
-                        continue
-                    raw_title = html.unescape(item.get('song') or item.get('title') or query)
-                    artist = html.unescape(item.get('singers') or item.get('primary_artists') or "Artist")
-                    image = item.get('image') or ""
-                    duration = int(item.get('duration') or 0)
-                    proxy_stream_url = f"/api/music/proxy?url={urllib.parse.quote(media_url)}"
+            sc_opts = {
+                'format': 'http_mp3/bestaudio[protocol=http]/bestaudio/best',
+                'noplaylist': True,
+                'quiet': True,
+                'default_search': f'scsearch{count}',
+                'no_warnings': True,
+                'skip_download': True,
+                'socket_timeout': 5
+            }
+            with yt_dlp.YoutubeDL(sc_opts) as ydl:
+                info = ydl.extract_info(f"scsearch{count}:{query}", download=False)
+                if 'entries' in info and info['entries']:
+                    for entry in info['entries']:
+                        if not entry:
+                            continue
+                        raw_url = entry.get('url')
+                        if not raw_url:
+                            continue
+                        raw_title = entry.get('title', query)
+                        title = self.clean_music_title(raw_title, query)
+                        artist = entry.get('uploader') or "SoundCloud Artist"
+                        thumbnail = entry.get('thumbnail') or ""
+                        duration = entry.get('duration', 0)
+                        proxy_stream_url = f"/api/music/proxy?url={urllib.parse.quote(raw_url)}"
 
-                    results.append({
-                        "success": True,
-                        "title": self.clean_music_title(raw_title, query),
-                        "raw_title": raw_title,
-                        "artist": artist,
-                        "thumbnail": image,
-                        "duration": duration,
-                        "stream_url": proxy_stream_url,
-                        "query": query
-                    })
+                        results.append({
+                            "success": True,
+                            "title": title,
+                            "raw_title": raw_title,
+                            "artist": artist,
+                            "thumbnail": thumbnail,
+                            "duration": duration,
+                            "stream_url": proxy_stream_url,
+                            "query": query
+                        })
         except Exception as e:
-            print(f"[Music] Fast multi-search error: {e}")
-
-        # 2. If fewer than desired results, supplement with SoundCloud
-        if len(results) < count:
-            try:
-                import yt_dlp
-                needed = count - len(results)
-                sc_opts = {
-                    'format': 'http_mp3/bestaudio[protocol=http]/bestaudio/best',
-                    'noplaylist': True,
-                    'quiet': True,
-                    'default_search': f'scsearch{needed}',
-                    'no_warnings': True,
-                    'skip_download': True,
-                    'socket_timeout': 4
-                }
-                with yt_dlp.YoutubeDL(sc_opts) as ydl:
-                    info = ydl.extract_info(f"scsearch{needed}:{query}", download=False)
-                    if 'entries' in info and info['entries']:
-                        for entry in info['entries']:
-                            if not entry:
-                                continue
-                            raw_url = entry.get('url')
-                            if not raw_url:
-                                continue
-                            raw_title = entry.get('title', query)
-                            title = self.clean_music_title(raw_title, query)
-                            artist = entry.get('uploader') or "SoundCloud Artist"
-                            thumbnail = entry.get('thumbnail')
-                            duration = entry.get('duration', 0)
-                            proxy_stream_url = f"/api/music/proxy?url={urllib.parse.quote(raw_url)}"
-
-                            results.append({
-                                "success": True,
-                                "title": title,
-                                "raw_title": raw_title,
-                                "artist": artist,
-                                "thumbnail": thumbnail,
-                                "duration": duration,
-                                "stream_url": proxy_stream_url,
-                                "query": query
-                            })
-            except Exception as e:
-                print(f"[Music] SoundCloud multi-search supplement error: {e}")
+            print(f"[Music] SoundCloud multi-search error: {e}")
 
         return results
 
