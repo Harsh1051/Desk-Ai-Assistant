@@ -19,20 +19,27 @@ SONGS_DIR = os.path.join(BASE_DIR, "songs")
 tts_lock = threading.Lock()
 
 
-def is_online(timeout=5):
-    """Check whether HTTPS internet access is available."""
+def is_online(timeout=4):
+    """Check whether HTTPS internet access is available using multiple resilient endpoints."""
     import requests
 
-    try:
-        response = requests.get(
-            "https://www.google.com/generate_204",
-            timeout=timeout,
-            allow_redirects=False
-        )
-        return response.status_code in (200, 204)
-    except requests.RequestException as e:
-        print(f"[Network] Internet check failed: {e}")
-        return False
+    probes = [
+        "https://www.google.com/generate_204",
+        "https://1.1.1.1",
+        "https://www.cloudflare.com"
+    ]
+    for url in probes:
+        try:
+            response = requests.get(
+                url,
+                timeout=timeout,
+                allow_redirects=False
+            )
+            if response.status_code in (200, 204):
+                return True
+        except requests.RequestException:
+            continue
+    return False
 
 
 
@@ -720,21 +727,17 @@ class AssistantCore:
         if q_clean in self._music_cache:
             return self._music_cache[q_clean]
 
-        # Check HTTPS connectivity
-        if not is_online():
-            print(f"[Music] Internet check failed for query: {query}")
-            return self.get_offline_local_track(query)
-
         ydl_opts = {
-            'format': 'bestaudio[ext=m4a]/bestaudio/best',
+            'format': 'bestaudio/best',
             'noplaylist': True,
-            'quiet': False,
-            'no_warnings': False,
+            'quiet': True,
+            'no_warnings': True,
             'default_search': 'ytsearch1',
             'skip_download': True,
             'socket_timeout': 15,
             'retries': 2,
             'extractor_retries': 2,
+            'extractor_args': {'youtube': {'player_client': ['android', 'web']}}
         }
 
         try:
@@ -748,6 +751,16 @@ class AssistantCore:
 
             entries = info.get("entries") or []
 
+            # If no entries found with exact query, retry with appended 'song'
+            if not entries:
+                print(f"[Music] Retrying YouTube search with fallback query: {query} song")
+                with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                    info = ydl.extract_info(
+                        f"ytsearch1:{query} song",
+                        download=False
+                    )
+                entries = info.get("entries") or []
+
             if not entries:
                 print(f"[Music] No results found for: {query}")
                 return self.get_offline_local_track(query)
@@ -756,6 +769,14 @@ class AssistantCore:
 
             raw_url = entry.get("url")
             raw_title = entry.get("title", query)
+
+            # Fallback: scan formats for playable stream URL if not set on entry root
+            if not raw_url:
+                formats = entry.get("formats") or []
+                for f in reversed(formats):
+                    if f.get("url") and (f.get("acodec") != "none" or f.get("ext") in ("m4a", "mp4", "webm")):
+                        raw_url = f.get("url")
+                        break
 
             if not raw_url:
                 raise RuntimeError("yt-dlp returned no stream URL")
@@ -814,18 +835,16 @@ class AssistantCore:
         import urllib.parse
 
         ydl_opts = {
-            'format': 'bestaudio[ext=m4a]/bestaudio/best',
+            'format': 'bestaudio/best',
             'noplaylist': True,
             'quiet': True,
             'default_search': f'ytsearch{count}',
             'no_warnings': True,
             'skip_download': True,
-            # Fail quickly when a provider is unavailable. This keeps a
-            # production worker alive long enough to return its fallback.
             'socket_timeout': 10,
-            'retries': 1,
-            'extractor_retries': 1,
-            'extractor_args': {'youtube': {'player_client': ['android', 'ios']}}
+            'retries': 2,
+            'extractor_retries': 2,
+            'extractor_args': {'youtube': {'player_client': ['android', 'web']}}
         }
 
         results = []
