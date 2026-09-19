@@ -1,4 +1,4 @@
-﻿import os
+import os
 import sys
 from urllib.parse import urlparse
 from flask import Flask, render_template, request, jsonify, send_from_directory, Response, send_file
@@ -296,24 +296,34 @@ def play_music():
 
 @app.route("/api/music/proxy", methods=["GET"])
 def proxy_music_stream():
-    """Proxy a verified YouTube audio stream with HTML5 range support."""
+    """Proxy a verified YouTube or cloud audio stream with HTML5 range support."""
     import requests
 
     target_url = request.args.get("url", "")
     if not target_url:
         return "Missing stream URL", 400
 
-    # Only proxy the CDN returned by yt-dlp; this prevents an open proxy.
+    # Only proxy verified music CDNs to prevent an open proxy.
     parsed_url = urlparse(target_url)
     host = (parsed_url.hostname or "").lower()
-    if parsed_url.scheme != "https" or not host.endswith(".googlevideo.com"):
+    allowed_hosts = (
+        ".googlevideo.com",
+        ".sndcdn.com",
+        ".soundcloud.com",
+        ".saavncdn.com",
+        ".saavn.com"
+    )
+    if parsed_url.scheme != "https" or not any(host.endswith(h) for h in allowed_hosts):
         return "Unsupported music stream host", 400
 
     headers = {
-        'User-Agent': 'com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Accept-Encoding': 'identity',
         'Accept': '*/*',
     }
+    if host.endswith(".googlevideo.com"):
+        headers['User-Agent'] = 'com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip'
+
     range_header = request.headers.get('Range')
     if range_header:
         headers['Range'] = range_header
@@ -325,6 +335,13 @@ def proxy_music_stream():
             req.close()
             return jsonify({"success": False, "error": "The music provider rejected or expired this stream. Please try the track again."}), 502
 
+        content_type = req.headers.get('Content-Type')
+        if not content_type or 'text' in content_type:
+            if '.mp3' in target_url:
+                content_type = 'audio/mpeg'
+            else:
+                content_type = 'audio/mp4'
+
         response_headers = {
             "Accept-Ranges": req.headers.get("Accept-Ranges", "bytes"),
             "Access-Control-Allow-Origin": "*",
@@ -334,7 +351,7 @@ def proxy_music_stream():
             if req.headers.get(header):
                 response_headers[header] = req.headers[header]
 
-        return Response(req.iter_content(chunk_size=65536), status=req.status_code, headers=response_headers, content_type=req.headers.get('Content-Type', 'audio/mp4'))
+        return Response(req.iter_content(chunk_size=65536), status=req.status_code, headers=response_headers, content_type=content_type)
     except requests.RequestException as exc:
         app.logger.warning("Music stream proxy request failed: %s", exc)
         return jsonify({"success": False, "error": "Music stream connection failed. Please try again."}), 502

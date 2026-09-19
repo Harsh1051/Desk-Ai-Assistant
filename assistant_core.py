@@ -714,8 +714,127 @@ class AssistantCore:
             
         return clean
 
-    def search_and_stream_music(self, query):
+    def _search_youtube_stream(self, query):
+        """Searches YouTube using yt-dlp."""
         import yt_dlp
+        ydl_opts = {
+            'format': 'bestaudio/best',
+            'noplaylist': True,
+            'quiet': True,
+            'no_warnings': True,
+            'default_search': 'ytsearch1',
+            'skip_download': True,
+            'socket_timeout': 10,
+            'retries': 2,
+            'extractor_retries': 2,
+            'extractor_args': {'youtube': {'player_client': ['android', 'web']}}
+        }
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(f"ytsearch1:{query}", download=False)
+            entries = info.get("entries") or []
+            if not entries:
+                return None
+            entry = entries[0]
+            raw_url = entry.get("url")
+            if not raw_url:
+                formats = entry.get("formats") or []
+                for f in reversed(formats):
+                    if f.get("url") and (f.get("acodec") != "none" or f.get("ext") in ("m4a", "mp4", "webm")):
+                        raw_url = f.get("url")
+                        break
+            if not raw_url:
+                return None
+
+            raw_title = entry.get("title", query)
+            title = self.clean_music_title(raw_title, query)
+            artist = entry.get("uploader") or entry.get("channel") or "Artist"
+            thumbnail = entry.get("thumbnail") or ""
+            duration = entry.get("duration", 0)
+            return {
+                "title": title,
+                "raw_title": raw_title,
+                "artist": artist,
+                "thumbnail": thumbnail,
+                "duration": duration,
+                "raw_url": raw_url,
+                "source": "Universal Stream"
+            }
+
+    def _search_soundcloud_stream(self, query):
+        """Searches SoundCloud using yt-dlp. Highly reliable on cloud datacenter IPs (Render/AWS)."""
+        import yt_dlp
+        opts = {
+            'format': 'http_mp3/bestaudio[protocol=http]/bestaudio/best',
+            'noplaylist': True,
+            'quiet': True,
+            'no_warnings': True,
+            'default_search': 'scsearch1',
+            'skip_download': True,
+            'socket_timeout': 10
+        }
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(f"scsearch1:{query}", download=False)
+            entries = info.get("entries") or []
+            if not entries:
+                return None
+            entry = entries[0]
+            raw_url = entry.get("url")
+            if not raw_url:
+                formats = entry.get("formats") or []
+                for f in reversed(formats):
+                    if f.get("url"):
+                        raw_url = f.get("url")
+                        break
+            if not raw_url:
+                return None
+            raw_title = entry.get("title", query)
+            title = self.clean_music_title(raw_title, query)
+            artist = entry.get("uploader") or "SoundCloud Artist"
+            thumbnail = entry.get("thumbnail") or ""
+            duration = entry.get("duration", 0)
+            return {
+                "title": title,
+                "raw_title": raw_title,
+                "artist": artist,
+                "thumbnail": thumbnail,
+                "duration": duration,
+                "raw_url": raw_url,
+                "source": "SoundCloud Stream"
+            }
+
+    def _search_jiosaavn_stream(self, query):
+        """Searches JioSaavn cloud catalog. Excellent for Indian, Bollywood, Punjabi, and Pop music."""
+        import urllib.request
+        import urllib.parse
+        import json
+        q_enc = urllib.parse.quote(query)
+        url = f"https://www.jiosaavn.com/api.php?__call=search.getResults&_format=json&n=3&p=1&q={q_enc}&_marker=0&ctx=android"
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            data = json.loads(r.read().decode('utf-8'))
+            results = data.get('results') or []
+            if not results:
+                return None
+            first = results[0]
+            media_url = first.get('media_preview_url')
+            if not media_url:
+                return None
+            title = first.get('song') or first.get('title') or query
+            artist = first.get('singers') or first.get('primary_artists') or "JioSaavn Artist"
+            image = first.get('image') or ""
+            duration = int(first.get('duration') or 0)
+            return {
+                "title": self.clean_music_title(title, query),
+                "raw_title": title,
+                "artist": artist,
+                "thumbnail": image,
+                "duration": duration,
+                "raw_url": media_url,
+                "source": "JioSaavn Stream"
+            }
+
+    def search_and_stream_music(self, query):
+        """Multi-provider resilient cloud music engine (YouTube -> SoundCloud -> JioSaavn -> Local Library)."""
         import urllib.parse
         import traceback
 
@@ -727,71 +846,36 @@ class AssistantCore:
         if q_clean in self._music_cache:
             return self._music_cache[q_clean]
 
-        ydl_opts = {
-            'format': 'bestaudio/best',
-            'noplaylist': True,
-            'quiet': True,
-            'no_warnings': True,
-            'default_search': 'ytsearch1',
-            'skip_download': True,
-            'socket_timeout': 15,
-            'retries': 2,
-            'extractor_retries': 2,
-            'extractor_args': {'youtube': {'player_client': ['android', 'web']}}
-        }
+        track_data = None
 
+        # 1. Try YouTube Search (Primary)
         try:
             print(f"[Music] Searching YouTube: {query}")
+            track_data = self._search_youtube_stream(query)
+            if not track_data:
+                track_data = self._search_youtube_stream(f"{query} song")
+        except Exception as e:
+            print(f"[Music] YouTube search failed ({e}), attempting cloud provider fallbacks...")
 
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(
-                    f"ytsearch1:{query}",
-                    download=False
-                )
+        # 2. Try SoundCloud Search (Production Datacenter Unblocked Provider)
+        if not track_data:
+            try:
+                print(f"[Music] Searching SoundCloud fallback: {query}")
+                track_data = self._search_soundcloud_stream(query)
+            except Exception as e:
+                print(f"[Music] SoundCloud fallback failed: {e}")
 
-            entries = info.get("entries") or []
+        # 3. Try JioSaavn Search (Bollywood / Regional / Pop Fallback)
+        if not track_data:
+            try:
+                print(f"[Music] Searching JioSaavn fallback: {query}")
+                track_data = self._search_jiosaavn_stream(query)
+            except Exception as e:
+                print(f"[Music] JioSaavn fallback failed: {e}")
 
-            # If no entries found with exact query, retry with appended 'song'
-            if not entries:
-                print(f"[Music] Retrying YouTube search with fallback query: {query} song")
-                with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                    info = ydl.extract_info(
-                        f"ytsearch1:{query} song",
-                        download=False
-                    )
-                entries = info.get("entries") or []
-
-            if not entries:
-                print(f"[Music] No results found for: {query}")
-                return self.get_offline_local_track(query)
-
-            entry = entries[0]
-
-            raw_url = entry.get("url")
-            raw_title = entry.get("title", query)
-
-            # Fallback: scan formats for playable stream URL if not set on entry root
-            if not raw_url:
-                formats = entry.get("formats") or []
-                for f in reversed(formats):
-                    if f.get("url") and (f.get("acodec") != "none" or f.get("ext") in ("m4a", "mp4", "webm")):
-                        raw_url = f.get("url")
-                        break
-
-            if not raw_url:
-                raise RuntimeError("yt-dlp returned no stream URL")
-
-            title = self.clean_music_title(raw_title, query)
-
-            artist = (
-                entry.get("uploader")
-                or entry.get("channel")
-                or "Artist"
-            )
-
-            thumbnail = entry.get("thumbnail")
-            duration = entry.get("duration", 0)
-
+        # If any online provider succeeded:
+        if track_data and track_data.get("raw_url"):
+            raw_url = track_data["raw_url"]
             proxy_stream_url = (
                 "/api/music/proxy?url="
                 + urllib.parse.quote(raw_url, safe="")
@@ -799,38 +883,28 @@ class AssistantCore:
 
             result = {
                 "success": True,
-                "title": title,
-                "raw_title": raw_title,
-                "artist": artist,
-                "thumbnail": thumbnail,
-                "duration": duration,
+                "title": track_data["title"],
+                "raw_title": track_data["raw_title"],
+                "artist": track_data["artist"],
+                "thumbnail": track_data["thumbnail"],
+                "duration": track_data["duration"],
                 "stream_url": proxy_stream_url,
                 "raw_url": raw_url,
                 "query": query,
-                "source": "Universal Stream",
+                "source": track_data.get("source", "Universal Stream"),
                 "offline": False
             }
 
             self._music_cache[q_clean] = result
-
-            print(f"[Music] SUCCESS: {raw_title}")
-            print(f"[Music] Stream URL available: {bool(raw_url)}")
-
+            print(f"[Music] SUCCESS [{result['source']}]: {result['title']}")
             return result
 
-        except Exception as e:
-            print("=" * 80)
-            print("[Music] ONLINE MUSIC SEARCH FAILED")
-            print(f"[Music] Query: {query}")
-            print(f"[Music] Error type: {type(e).__name__}")
-            print(f"[Music] Error: {e}")
-            traceback.print_exc()
-            print("=" * 80)
-
-            return self.get_offline_local_track(query)
+        # 4. Final Fallback: Local Audio Library
+        print(f"[Music] All online providers failed for '{query}'. Falling back to local library.")
+        return self.get_offline_local_track(query)
 
     def search_multiple_songs(self, query, count=5):
-        """Searches YouTube and returns multiple song candidates for building dynamic queues."""
+        """Searches YouTube and SoundCloud and returns multiple song candidates for building dynamic queues."""
         import yt_dlp
         import urllib.parse
 
@@ -857,6 +931,12 @@ class AssistantCore:
                             continue
                         raw_url = entry.get('url')
                         if not raw_url:
+                            formats = entry.get('formats') or []
+                            for f in reversed(formats):
+                                if f.get('url'):
+                                    raw_url = f.get('url')
+                                    break
+                        if not raw_url:
                             continue
                         raw_title = entry.get('title', query)
                         title = self.clean_music_title(raw_title, query)
@@ -876,7 +956,48 @@ class AssistantCore:
                             "query": query
                         })
         except Exception as e:
-            print(f"[Music] Multi-search error: {e}")
+            print(f"[Music] YouTube multi-search error: {e}")
+
+        # If YouTube multi-search yielded no results (e.g. Render datacenter block), try SoundCloud
+        if not results:
+            try:
+                sc_opts = {
+                    'format': 'http_mp3/bestaudio[protocol=http]/bestaudio/best',
+                    'noplaylist': True,
+                    'quiet': True,
+                    'default_search': f'scsearch{count}',
+                    'no_warnings': True,
+                    'skip_download': True,
+                    'socket_timeout': 10
+                }
+                with yt_dlp.YoutubeDL(sc_opts) as ydl:
+                    info = ydl.extract_info(f"scsearch{count}:{query}", download=False)
+                    if 'entries' in info and info['entries']:
+                        for entry in info['entries']:
+                            if not entry:
+                                continue
+                            raw_url = entry.get('url')
+                            if not raw_url:
+                                continue
+                            raw_title = entry.get('title', query)
+                            title = self.clean_music_title(raw_title, query)
+                            artist = entry.get('uploader') or "SoundCloud Artist"
+                            thumbnail = entry.get('thumbnail')
+                            duration = entry.get('duration', 0)
+                            proxy_stream_url = f"/api/music/proxy?url={urllib.parse.quote(raw_url)}"
+
+                            results.append({
+                                "success": True,
+                                "title": title,
+                                "raw_title": raw_title,
+                                "artist": artist,
+                                "thumbnail": thumbnail,
+                                "duration": duration,
+                                "stream_url": proxy_stream_url,
+                                "query": query
+                            })
+            except Exception as e:
+                print(f"[Music] SoundCloud multi-search error: {e}")
 
         return results
 
