@@ -4,7 +4,7 @@ edge-tts==7.2.8
 requests==2.31.0
 wikipedia==1.4.0
 psutil==5.9.5
-yt-dlp>=2024.1.1
+yt-dlp
 gunicorn>=21.2.0
 pyttsx3
 SpeechRecognition

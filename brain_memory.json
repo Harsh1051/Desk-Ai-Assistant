@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "last_updated": "2026-09-15 23:43:13.169389",
+  "last_updated": "2026-09-19 21:08:32.382343",
   "memory_stats": {
     "total_learned": 3,
     "user_taught": 1,
@@ -65,7 +65,7 @@
     }
   },
   "music_taste": {
-    "total_listened": 155,
+    "total_listened": 162,
     "favorite_artists": {
       "Sony Music India": 19,
       "TheGoodVibe": 3,
@@ -81,7 +81,7 @@
       "Dard Bhare Songs": 2,
       "SuperHit Gaane": 2,
       "Neeraj PBH Collection": 3,
-      "T-Series": 15,
+      "T-Series": 19,
       "Adele": 11,
       "SAM Mashup": 3,
       "uttam kewat": 2,
@@ -101,14 +101,15 @@
       "Grow Music": 3,
       "Google Play": 2,
       "SHUBH": 2,
-      "Dierks Bentley": 3
+      "Dierks Bentley": 3,
+      "Lofi Girl": 3
     },
     "favorite_genres": {
       "bollywood": 22,
       "romantic": 26,
       "punjabi": 28,
-      "lofi": 18,
-      "rap": 18,
+      "lofi": 21,
+      "rap": 21,
       "devotional": 5,
       "sad": 2,
       "party": 3,
@@ -116,11 +117,28 @@
     },
     "recent_tracks": [
       {
+        "title": "Hangover Full Video Song",
+        "artist": "T-Series",
+        "query": "hangover",
+        "genres": [],
+        "played_at": "2026-09-19 21:08:32"
+      },
+      {
+        "title": "1 A.M Study Session 📚 [lofi hip hop]",
+        "artist": "Lofi Girl",
+        "query": "lofi chill relax song",
+        "genres": [
+          "lofi",
+          "rap"
+        ],
+        "played_at": "2026-09-19 20:54:44"
+      },
+      {
         "title": "Hookah Bar",
         "artist": "T-Series",
         "query": "hookah bar",
         "genres": [],
-        "played_at": "2026-09-15 23:43:13"
+        "played_at": "2026-09-19 20:51:41"
       },
       {
         "title": "Dierks Bentley - Settle For A Slowdown",
@@ -347,22 +365,6 @@
         "query": "Top Trending Hits",
         "genres": [],
         "played_at": "2026-08-21 15:44:48"
-      },
-      {
-        "title": "Sia - Cheap Thrills (Performance Edit)",
-        "artist": "Sia",
-        "query": "प्ले कम ऑन कम ऑन टर्न द रेडियो ऑन",
-        "genres": [],
-        "played_at": "2026-08-21 15:42:03"
-      },
-      {
-        "title": "Nursery Rhymes for kids",
-        "artist": "ABC Hindi - Acche Bache Channel",
-        "query": "प्ले अच्छा",
-        "genres": [
-          "bollywood"
-        ],
-        "played_at": "2026-08-21 15:41:02"
       }
     ],
     "learned_keywords": {
@@ -372,7 +374,7 @@
       "top trending punjabi song": 10,
       "rehaan records songs": 5,
       "thegoodvibe songs": 2,
-      "lofi chill relax song": 3,
+      "lofi chill relax song": 6,
       "best rap song": 6,
       "sony music india best hits": 8,
       "प्ले ए गुड भजन": 2,
@@ -381,7 +383,7 @@
       "प्ले बहुत प्यार करते हैं सनम": 2,
       "प्ले बहुत प्यार करते हैं सनम मेल वर्जन": 2,
       "प्ले मेरी सांस सांस मेरे यार के लिए": 3,
-      "hookah bar": 8,
+      "hookah bar": 10,
       "hello": 6,
       "adele songs": 5,
       "lofi chill beats": 9,
@@ -409,7 +411,8 @@
       "sony music india hit track": 3,
       "best melody romantic song": 3,
       "प्ले म्यूसिक।": 2,
-      "प्ले रोमेंटिक ।": 2
+      "प्ले रोमेंटिक ।": 2,
+      "hangover": 2
     }
   }
 }

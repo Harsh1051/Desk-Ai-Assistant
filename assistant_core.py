@@ -19,16 +19,19 @@ SONGS_DIR = os.path.join(BASE_DIR, "songs")
 tts_lock = threading.Lock()
 
 
-def is_online(timeout=1.0):
-    """Fast non-blocking check for active internet connection."""
-    import socket
+def is_online(timeout=5):
+    """Check whether HTTPS internet access is available."""
+    import requests
+
     try:
-        socket.setdefaulttimeout(timeout)
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        s.connect(("8.8.8.8", 53))
-        s.close()
-        return True
-    except Exception:
+        response = requests.get(
+            "https://www.google.com/generate_204",
+            timeout=timeout,
+            allow_redirects=False
+        )
+        return response.status_code in (200, 204)
+    except requests.RequestException as e:
+        print(f"[Network] Internet check failed: {e}")
         return False
 
 
@@ -768,10 +771,18 @@ class AssistantCore:
                         pass
                     return res
         except Exception as e:
-            print(f"[Music] Stream extraction warning, falling back to local songs: {e}")
+            import traceback
 
-        # Fallback to local audio vault immediately
-        return self.get_offline_local_track(query)
+            print("=" * 80)
+            print("[Music] ONLINE MUSIC SEARCH FAILED")
+            print(f"[Music] Query: {query}")
+            print(f"[Music] Error type: {type(e).__name__}")
+            print(f"[Music] Error: {e}")
+            traceback.print_exc()
+            print("=" * 80)
+
+            return self.get_offline_local_track(query)
+
 
     def search_multiple_songs(self, query, count=5):
         """Searches YouTube and returns multiple song candidates for building dynamic queues."""
