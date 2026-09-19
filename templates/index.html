@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -297,7 +297,10 @@
                         <div class="music-meta">
                             <div class="music-art-disc" id="music-disc"><i class="fa-solid fa-compact-disc"></i></div>
                             <div class="music-info">
-                                <span class="track-title" id="current-track-name">NO TRACK PLAYING</span>
+                                <div class="track-title-row">
+                                    <span class="track-title" id="current-track-name">NO TRACK PLAYING</span>
+                                    <span class="track-source-badge" id="current-track-badge" style="display:none;"></span>
+                                </div>
                                 <span class="track-source" id="current-track-source">Jarvis Universal Music Deck</span>
                             </div>
                         </div>
@@ -321,6 +324,7 @@
 
                     <!-- Playback Controls -->
                     <div class="music-controls-row">
+                        <!-- Primary 5-Button Transport Dock -->
                         <div class="main-audio-btns">
                             <button id="rewind-10-btn" class="ctrl-btn" title="Rewind 10s"><i
                                     class="fa-solid fa-rotate-left"></i><span class="micro-badge">10</span></button>
@@ -332,34 +336,47 @@
                                     class="fa-solid fa-forward-step"></i></button>
                             <button id="forward-10-btn" class="ctrl-btn" title="Forward 10s"><i
                                     class="fa-solid fa-rotate-right"></i><span class="micro-badge">10</span></button>
-                            <button id="music-autoplay-btn" class="ctrl-btn autoplay-btn active"
-                                title="Autoplay Next Track: ON"><i class="fa-solid fa-infinity"></i> <span
-                                    class="btn-text">AUTOPLAY</span></button>
-                            <button id="music-taste-btn" class="ctrl-btn taste-matrix-btn"
-                                title="Your Learned Music Taste & Mixes"><i class="fa-solid fa-sparkles"></i> <span
-                                    class="btn-text">FOR YOU</span></button>
-                            <!-- <button id="open-3d-deck-btn" class="ctrl-btn deck-3d-btn"
-                                title="Open Full-Screen 3D Audio Visualizer Deck (Press M)">
-                                <i class="fa-solid fa-cube"></i> <span class="btn-text">3D DECK</span>
-                            </button> -->
-                            <!-- <button id="music-ai-3d-btn" class="ctrl-btn deck-ai-btn"
-                                title="Open AI 3D Generative Designs Studio">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="btn-text">3D DESIGNS</span>
-                            </button> -->
                         </div>
 
+                        <!-- Secondary Mode Toggles & Utility Controls -->
                         <div class="extra-audio-controls">
-                            <!-- Local songs dropdown fallback -->
-                            <select id="songs-dropdown" class="songs-select" title="Local Tracks Library">
-                                <option value="">Local Tracks...</option>
-                            </select>
+                            <div class="music-mode-toggles">
+                                <button id="music-autoplay-btn" class="ctrl-btn autoplay-btn active"
+                                    title="Autoplay Next Track: ON"><i class="fa-solid fa-infinity"></i> <span
+                                        class="btn-text">AUTOPLAY</span></button>
+                                <button id="music-taste-btn" class="ctrl-btn taste-matrix-btn"
+                                    title="Your Learned Music Taste & Mixes"><i class="fa-solid fa-sparkles"></i> <span
+                                        class="btn-text">FOR YOU</span></button>
+                            </div>
 
-                            <!-- Volume Slider & Mute -->
-                            <div class="volume-box">
-                                <button id="music-mute-btn" class="ctrl-btn mute-btn" title="Mute/Unmute"><i
-                                        class="fa-solid fa-volume-high" id="volume-icon"></i></button>
-                                <input type="range" id="music-volume-slider" class="volume-slider" min="0" max="1"
-                                    step="0.05" value="0.85" title="Volume">
+                            <div class="music-utility-box">
+                                <!-- Local songs dropdown fallback -->
+                                <select id="songs-dropdown" class="songs-select" title="Local Tracks Library">
+                                    <option value="">Local Tracks...</option>
+                                </select>
+
+                                <!-- Volume Button with Interactive Dragger Popover -->
+                                <div class="volume-box" id="music-volume-box">
+                                    <button id="music-volume-btn" class="ctrl-btn volume-btn" title="Adjust Volume"
+                                        aria-label="Adjust Volume" aria-expanded="false">
+                                        <i class="fa-solid fa-volume-high" id="volume-icon"></i>
+                                    </button>
+                                    <div class="volume-popover" id="volume-popover" role="dialog"
+                                        aria-label="Volume Control">
+                                        <div class="volume-popover-header">
+                                            <span class="volume-label"><i class="fa-solid fa-sliders"></i> VOLUME</span>
+                                            <span class="volume-pct" id="volume-pct-display">85%</span>
+                                        </div>
+                                        <div class="volume-popover-slider-row">
+                                            <button id="music-mute-btn" class="volume-popover-mute-btn"
+                                                title="Mute/Unmute" aria-label="Mute/Unmute">
+                                                <i class="fa-solid fa-volume-high" id="popover-volume-icon"></i>
+                                            </button>
+                                            <input type="range" id="music-volume-slider" class="volume-slider" min="0"
+                                                max="1" step="0.01" value="0.85" title="Volume Dragger">
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -412,9 +429,10 @@
         <footer class="hud-footer">
             <div class="footer-left">
                 <span class="footer-pulse-dot"></span>
-                <span class="footer-text">JARVIS OS v2.0 â€¢ PROTOCOL SECURE â€¢ LOCALHOST:5000</span>
+                <span class="footer-text">JARVIS OS v2.0 • PORTFOLIO DEMO • PROTOCOL SECURE</span>
             </div>
             <div class="footer-center">
+                <span class="footer-pill" id="footer-source-pill"><i class="fa-solid fa-compact-disc"></i> ATTRIBUTION: PUBLIC AUDIO FEEDS</span>
                 <span class="footer-pill"><i class="fa-solid fa-bolt"></i> STREAM PROXY ONLINE</span>
                 <span class="footer-pill"><i class="fa-solid fa-brain"></i> NEURAL TASTE ACTIVE</span>
                 <span class="footer-pill"><i class="fa-solid fa-infinity"></i> AUTOPLAY READY</span>
@@ -488,11 +506,18 @@
                 <div class="help-category">
                     <h4><i class="fa-solid fa-music"></i> MEDIA & SYSTEM</h4>
                     <ul>
-                        <li><code>play music</code> â€” Plays audio from local songs folder</li>
-                        <li><code>system stats</code> â€” Live CPU & RAM status</li>
-                        <li><code>email to harsh</code> â€” Triggers email dispatch flow</li>
-                        <li><code>hello</code> / <code>how are you</code> â€” Assistant greetings</li>
+                        <li><code>play music</code> — Plays audio from local songs folder</li>
+                        <li><code>system stats</code> — Live CPU & RAM status</li>
+                        <li><code>email to harsh</code> — Triggers email dispatch flow</li>
+                        <li><code>hello</code> / <code>how are you</code> — Assistant greetings</li>
                     </ul>
+                </div>
+                <div class="help-category help-portfolio-disclaimer" style="grid-column: 1 / -1;">
+                    <h4><i class="fa-solid fa-shield-halved"></i> PORTFOLIO DEMONSTRATION & ATTRIBUTION</h4>
+                    <p class="portfolio-disclaimer-text">
+                        <strong>JARVIS Desk AI</strong> is an open-source engineering portfolio project demonstrating real-time voice synthesis, multi-threaded audio streaming, 3D visual computing, and neural taste prediction.
+                        Music content is retrieved via public third-party endpoints (JioSaavn, SoundCloud, YouTube) for technical demonstration purposes only. All copyrights, trademarks, and intellectual property belong to their respective artists and platform owners.
+                    </p>
                 </div>
             </div>
         </div>
@@ -698,6 +723,7 @@
                 <div class="mm-status-pill">
                     <span class="pulse-dot"></span>
                     <span id="mm-stream-type">NOW STREAMING</span>
+                    <span id="mm-source-badge" class="mm-source-badge" style="display:none;"></span>
                     <span id="mm-design-badge" class="mm-design-badge" style="display:none;"><i
                             class="fa-solid fa-wand-magic-sparkles"></i> <span id="mm-design-name">QUANTUM TORUS
                             KNOT</span></span>
@@ -739,7 +765,7 @@
                 </div>
 
                 <div class="mm-deck-right">
-                    <button id="mm-autoplay-btn" class="mm-ctrl-btn mm-text-btn active"
+                    <button id="mm-autoplay-btn" class="mm-ctrl-btn mm-text-btn"
                         title="Toggle Continuous Autoplay">
                         <i class="fa-solid fa-infinity"></i> AUTOPLAY
                     </button>

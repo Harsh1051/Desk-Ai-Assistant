@@ -1,4 +1,4 @@
-﻿/**
+/**
  * JARVIS AI 2.0 â€” FRONTEND CONTROLLER & HUD VISUALIZER
  */
 
@@ -118,6 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const forward10Btn = document.getElementById('forward-10-btn');
     const currentTrackName = document.getElementById('current-track-name');
     const currentTrackSource = document.getElementById('current-track-source');
+    const currentTrackBadge = document.getElementById('current-track-badge');
     const musicDisc = document.getElementById('music-disc');
     const browserAudioPlayer = document.getElementById('browser-audio-player');
     const musicSeekBar = document.getElementById('music-seek-bar');
@@ -128,6 +129,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const musicMuteBtn = document.getElementById('music-mute-btn');
     const volumeIcon = document.getElementById('volume-icon');
     const musicVolumeSlider = document.getElementById('music-volume-slider');
+    const musicVolumeBox = document.getElementById('music-volume-box');
+    const musicVolumeBtn = document.getElementById('music-volume-btn');
+    const volumePopover = document.getElementById('volume-popover');
+    const volumePctDisplay = document.getElementById('volume-pct-display');
+    const popoverVolumeIcon = document.getElementById('popover-volume-icon');
     const musicAutoplayBtn = document.getElementById('music-autoplay-btn');
     const musicTasteBtn = document.getElementById('music-taste-btn');
 
@@ -1214,6 +1220,45 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function getProviderBadgeInfo(source) {
+        const s = (source || '').toLowerCase();
+        if (s.includes('jiosaavn')) {
+            return {
+                name: 'JioSaavn',
+                icon: 'fa-solid fa-bolt',
+                className: 'jiosaavn',
+                label: 'via JioSaavn'
+            };
+        } else if (s.includes('soundcloud')) {
+            return {
+                name: 'SoundCloud',
+                icon: 'fa-brands fa-soundcloud',
+                className: 'soundcloud',
+                label: 'via SoundCloud'
+            };
+        } else if (s.includes('youtube')) {
+            return {
+                name: 'YouTube',
+                icon: 'fa-brands fa-youtube',
+                className: 'youtube',
+                label: 'via YouTube'
+            };
+        } else if (s.includes('local') || s.includes('vault') || s.includes('offline')) {
+            return {
+                name: 'Local Vault',
+                icon: 'fa-solid fa-hard-drive',
+                className: 'local',
+                label: 'Local Vault'
+            };
+        }
+        return {
+            name: 'Cloud Stream',
+            icon: 'fa-solid fa-cloud-arrow-down',
+            className: '',
+            label: 'Cloud Stream'
+        };
+    }
+
     function playDynamicStream(musicData, addToHistory = true) {
         if (!musicData || !musicData.stream_url) return;
 
@@ -1237,9 +1282,15 @@ document.addEventListener('DOMContentLoaded', () => {
         browserAudioPlayer.src = musicData.stream_url;
         browserAudioPlayer.load();
 
+        const provider = getProviderBadgeInfo(musicData.source);
         currentTrackName.textContent = cleanMusicTitle(musicData.title || 'Streaming Track');
         if (currentTrackSource) {
-            currentTrackSource.textContent = `${musicData.artist || 'Universal Stream'} â€¢ ${musicData.duration ? formatAudioTime(musicData.duration) : 'Live Stream'}`;
+            currentTrackSource.textContent = `${musicData.artist || 'Universal Stream'} • ${provider.label} • ${musicData.duration ? formatAudioTime(musicData.duration) : 'Live Stream'}`;
+        }
+        if (currentTrackBadge) {
+            currentTrackBadge.className = `track-source-badge ${provider.className}`;
+            currentTrackBadge.innerHTML = `<i class="${provider.icon}"></i> ${provider.name}`;
+            currentTrackBadge.style.display = 'inline-flex';
         }
         if (trackTotalDuration && musicData.duration) {
             trackTotalDuration.textContent = formatAudioTime(musicData.duration);
@@ -1257,18 +1308,23 @@ document.addEventListener('DOMContentLoaded', () => {
             musicDisc.innerHTML = '<i class="fa-solid fa-compact-disc"></i>';
         }
 
+        // Immediately synchronize 3D deck metadata and thumbnail
+        syncMusicModeTrackInfo();
+
         const playPromise = browserAudioPlayer.play();
         if (playPromise !== undefined) {
             playPromise.then(() => {
                 state.isPlayingAudio = true;
                 if (playIcon) playIcon.className = 'fa-solid fa-pause';
                 if (musicDisc) musicDisc.classList.add('spinning');
+                syncMusicModeTrackInfo();
             }).catch(err => {
                 console.warn('Audio playback failed:', err);
                 state.isPlayingAudio = false;
                 if (playIcon) playIcon.className = 'fa-solid fa-play';
                 if (musicDisc) musicDisc.classList.remove('spinning');
                 if (currentTrackSource) currentTrackSource.textContent = err.name === 'NotAllowedError' ? 'Playback is blocked by the browser. Press Play to start.' : 'Stream could not start. Please try the track again.';
+                syncMusicModeTrackInfo();
             });
         }
 
@@ -1282,6 +1338,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const localTrackData = {
             title: songName,
             artist: 'Local Library Track',
+            source: 'Local Audio Vault',
             stream_url: `/songs/${encodeURIComponent(songName)}`,
             duration: 0
         };
@@ -1293,18 +1350,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
         browserAudioPlayer.src = `/songs/${encodeURIComponent(songName)}`;
         currentTrackName.textContent = songName;
-        if (currentTrackSource) currentTrackSource.textContent = 'Local Library Track';
+        if (currentTrackSource) currentTrackSource.textContent = 'Local Library Track • Local Vault';
+        if (currentTrackBadge) {
+            currentTrackBadge.className = 'track-source-badge local';
+            currentTrackBadge.innerHTML = '<i class="fa-solid fa-hard-drive"></i> Local Vault';
+            currentTrackBadge.style.display = 'inline-flex';
+        }
         if (musicDisc) {
             musicDisc.style.backgroundImage = 'none';
             musicDisc.innerHTML = '<i class="fa-solid fa-music"></i>';
         }
 
+        // Immediately synchronize 3D deck metadata
+        syncMusicModeTrackInfo();
+
         browserAudioPlayer.play().then(() => {
             state.isPlayingAudio = true;
             if (playIcon) playIcon.className = 'fa-solid fa-pause';
             if (musicDisc) musicDisc.classList.add('spinning');
+            syncMusicModeTrackInfo();
         }).catch(err => {
             console.warn('Local playback error:', err);
+            syncMusicModeTrackInfo();
         });
     }
 
@@ -1430,6 +1497,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentTrackSource) currentTrackSource.textContent = 'Predicting next song based on your music taste...';
         if (musicDisc) musicDisc.classList.add('spinning');
 
+        if (isMusicModeActive) {
+            if (mmTrackTitle) mmTrackTitle.textContent = 'AUTOPLAYING NEXT TRACK...';
+            if (mmTrackArtist) mmTrackArtist.textContent = 'Predicting next song based on your music taste...';
+            if (mmArtDisc) mmArtDisc.classList.add('spinning');
+        }
+
         try {
             const currentTitle = state.currentTrackData ? state.currentTrackData.title : '';
             const currentArtist = state.currentTrackData ? state.currentTrackData.artist : '';
@@ -1463,11 +1536,21 @@ document.addEventListener('DOMContentLoaded', () => {
                         currentTrackSource.textContent = data.error || 'No next track is currently available.';
                     }
                     if (musicDisc) musicDisc.classList.remove('spinning');
+                    if (isMusicModeActive) {
+                        if (mmTrackTitle) mmTrackTitle.textContent = 'AUTOPLAY UNAVAILABLE';
+                        if (mmTrackArtist) mmTrackArtist.textContent = data.error || 'No next track is currently available.';
+                        if (mmArtDisc) mmArtDisc.classList.remove('spinning');
+                    }
                 }
             }
         } catch (err) {
             console.error('Failed to autoplay next recommendation:', err);
             currentTrackName.textContent = 'AUTOPLAY ERROR';
+            if (isMusicModeActive) {
+                if (mmTrackTitle) mmTrackTitle.textContent = 'AUTOPLAY ERROR';
+                if (mmTrackArtist) mmTrackArtist.textContent = 'Unable to predict next track. Try another track.';
+                if (mmArtDisc) mmArtDisc.classList.remove('spinning');
+            }
         }
     }
 
@@ -1726,6 +1809,7 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('jarvis_music_was_playing', 'true');
             if (playIcon) playIcon.className = 'fa-solid fa-pause';
             if (musicDisc) musicDisc.classList.add('spinning');
+            syncMusicModeTrackInfo();
         });
 
         browserAudioPlayer.addEventListener('pause', () => {
@@ -1736,6 +1820,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (playIcon) playIcon.className = 'fa-solid fa-play';
             if (musicDisc) musicDisc.classList.remove('spinning');
+            syncMusicModeTrackInfo();
         });
 
         browserAudioPlayer.addEventListener('ended', async () => {
@@ -1763,26 +1848,92 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Volume & Mute Controls
+    // Volume & Mute Controls with Dragger Popover
+    function updateVolumeUI(vol, isMuted) {
+        if (musicVolumeSlider) {
+            musicVolumeSlider.value = vol;
+        }
+        if (volumePctDisplay) {
+            if (isMuted || vol === 0) {
+                volumePctDisplay.textContent = 'MUTED';
+                volumePctDisplay.classList.add('muted');
+            } else {
+                volumePctDisplay.textContent = `${Math.round(vol * 100)}%`;
+                volumePctDisplay.classList.remove('muted');
+            }
+        }
+
+        let iconClass = 'fa-solid fa-volume-high';
+        if (isMuted || vol === 0) {
+            iconClass = 'fa-solid fa-volume-xmark';
+        } else if (vol < 0.4) {
+            iconClass = 'fa-solid fa-volume-low';
+        }
+
+        if (volumeIcon) volumeIcon.className = iconClass;
+        if (popoverVolumeIcon) popoverVolumeIcon.className = iconClass;
+
+        const mmVolumeIcon = document.getElementById('mm-volume-icon');
+        const mmVolumeSlider = document.getElementById('mm-volume-slider');
+        if (mmVolumeIcon) mmVolumeIcon.className = iconClass;
+        if (mmVolumeSlider && Math.abs(parseFloat(mmVolumeSlider.value) - vol) > 0.01) {
+            mmVolumeSlider.value = vol;
+        }
+    }
+
+    if (musicVolumeBtn && musicVolumeBox) {
+        musicVolumeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = musicVolumeBox.classList.toggle('open');
+            musicVolumeBtn.setAttribute('aria-expanded', isOpen.toString());
+        });
+    }
+
+    if (volumePopover) {
+        volumePopover.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+    }
+
+    // Close volume popover when clicking outside or pressing Escape
+    document.addEventListener('click', (e) => {
+        if (musicVolumeBox && musicVolumeBox.classList.contains('open')) {
+            if (!musicVolumeBox.contains(e.target)) {
+                musicVolumeBox.classList.remove('open');
+                if (musicVolumeBtn) musicVolumeBtn.setAttribute('aria-expanded', 'false');
+            }
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && musicVolumeBox && musicVolumeBox.classList.contains('open')) {
+            musicVolumeBox.classList.remove('open');
+            if (musicVolumeBtn) musicVolumeBtn.setAttribute('aria-expanded', 'false');
+        }
+    });
+
     if (musicVolumeSlider) {
         musicVolumeSlider.addEventListener('input', () => {
             const vol = parseFloat(musicVolumeSlider.value);
-            browserAudioPlayer.volume = vol;
-            localStorage.setItem('jarvis_music_volume', vol);
-            if (volumeIcon) {
-                if (vol === 0) volumeIcon.className = 'fa-solid fa-volume-xmark';
-                else if (vol < 0.5) volumeIcon.className = 'fa-solid fa-volume-low';
-                else volumeIcon.className = 'fa-solid fa-volume-high';
+            if (browserAudioPlayer) {
+                browserAudioPlayer.volume = vol;
+                if (vol > 0 && browserAudioPlayer.muted) {
+                    browserAudioPlayer.muted = false;
+                    localStorage.setItem('jarvis_music_muted', 'false');
+                }
             }
+            localStorage.setItem('jarvis_music_volume', vol);
+            updateVolumeUI(vol, browserAudioPlayer ? browserAudioPlayer.muted : false);
         });
     }
 
     if (musicMuteBtn) {
-        musicMuteBtn.addEventListener('click', () => {
-            browserAudioPlayer.muted = !browserAudioPlayer.muted;
-            localStorage.setItem('jarvis_music_muted', browserAudioPlayer.muted);
-            if (volumeIcon) {
-                volumeIcon.className = browserAudioPlayer.muted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+        musicMuteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (browserAudioPlayer) {
+                browserAudioPlayer.muted = !browserAudioPlayer.muted;
+                localStorage.setItem('jarvis_music_muted', browserAudioPlayer.muted);
+                updateVolumeUI(browserAudioPlayer.volume, browserAudioPlayer.muted);
             }
         });
     }
@@ -1799,22 +1950,19 @@ document.addEventListener('DOMContentLoaded', () => {
     function restoreMusicPlayerState() {
         // 1. Restore Volume & Mute
         const savedVol = localStorage.getItem('jarvis_music_volume');
-        if (savedVol !== null && musicVolumeSlider && browserAudioPlayer) {
-            const vol = parseFloat(savedVol);
-            browserAudioPlayer.volume = vol;
-            musicVolumeSlider.value = vol;
-            if (volumeIcon) {
-                if (vol === 0) volumeIcon.className = 'fa-solid fa-volume-xmark';
-                else if (vol < 0.5) volumeIcon.className = 'fa-solid fa-volume-low';
-                else volumeIcon.className = 'fa-solid fa-volume-high';
-            }
+        let initialVol = 0.85;
+        if (savedVol !== null && !isNaN(parseFloat(savedVol))) {
+            initialVol = parseFloat(savedVol);
+        }
+        if (browserAudioPlayer) {
+            browserAudioPlayer.volume = initialVol;
         }
 
         const savedMute = localStorage.getItem('jarvis_music_muted') === 'true';
         if (savedMute && browserAudioPlayer) {
             browserAudioPlayer.muted = true;
-            if (volumeIcon) volumeIcon.className = 'fa-solid fa-volume-xmark';
         }
+        updateVolumeUI(initialVol, savedMute);
 
         // 2. Restore Track Information, Position & Audio Element
         if (state.currentTrackData) {
@@ -2067,6 +2215,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 3D Screen Track Meta & Art Elements
     const mmTrackTitle = document.getElementById('mm-track-title');
     const mmTrackArtist = document.getElementById('mm-track-artist');
+    const mmSourceBadge = document.getElementById('mm-source-badge');
     const mmArtDisc = document.getElementById('mm-art-disc');
     const mmCurrentTime = document.getElementById('mm-current-time');
     const mmTotalTime = document.getElementById('mm-total-time');
@@ -2078,6 +2227,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mmRewindBtn = document.getElementById('mm-rewind-btn');
     const mmForwardBtn = document.getElementById('mm-forward-btn');
     const mmAutoplayBtn = document.getElementById('mm-autoplay-btn');
+    const mmTasteTriggerBtn = document.getElementById('mm-taste-trigger-btn');
     const mmVolumeSlider = document.getElementById('mm-volume-slider');
     const mmMuteBtn = document.getElementById('mm-mute-btn');
     const mmVolumeIcon = document.getElementById('mm-volume-icon');
@@ -2130,16 +2280,36 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!state.currentTrackData) {
             if (mmTrackTitle) mmTrackTitle.textContent = 'NO TRACK PLAYING';
             if (mmTrackArtist) mmTrackArtist.textContent = 'Use search or voice to start music';
+            if (mmSourceBadge) mmSourceBadge.style.display = 'none';
+            if (currentTrackBadge) currentTrackBadge.style.display = 'none';
             if (mmArtDisc) {
                 mmArtDisc.style.backgroundImage = 'none';
                 mmArtDisc.innerHTML = '<i class="fa-solid fa-music"></i>';
                 mmArtDisc.classList.remove('spinning');
             }
+            if (mmAutoplayBtn) {
+                mmAutoplayBtn.classList.toggle('active', !!state.musicAutoplay);
+            }
+            if (mmTasteTriggerBtn) {
+                const isForYou = !!(mmDrawer && mmDrawer.classList.contains('open') && document.getElementById('mm-tab-foryou-content')?.classList.contains('active'));
+                mmTasteTriggerBtn.classList.toggle('active', isForYou);
+            }
             return;
         }
 
+        const provider = getProviderBadgeInfo(state.currentTrackData.source);
         if (mmTrackTitle) mmTrackTitle.textContent = cleanMusicTitle(state.currentTrackData.title);
-        if (mmTrackArtist) mmTrackArtist.textContent = state.currentTrackData.artist || 'Universal Audio Stream';
+        if (mmTrackArtist) mmTrackArtist.textContent = `${state.currentTrackData.artist || 'Universal Audio Stream'} • ${provider.label}`;
+        if (mmSourceBadge) {
+            mmSourceBadge.className = `mm-source-badge ${provider.className}`;
+            mmSourceBadge.innerHTML = `<i class="${provider.icon}"></i> ${provider.name}`;
+            mmSourceBadge.style.display = 'inline-flex';
+        }
+        if (currentTrackBadge) {
+            currentTrackBadge.className = `track-source-badge ${provider.className}`;
+            currentTrackBadge.innerHTML = `<i class="${provider.icon}"></i> ${provider.name}`;
+            currentTrackBadge.style.display = 'inline-flex';
+        }
 
         if (mmArtDisc) {
             if (state.currentTrackData.thumbnail) {
@@ -2160,7 +2330,11 @@ document.addEventListener('DOMContentLoaded', () => {
             mmPlayIcon.className = state.isPlayingAudio ? 'fa-solid fa-pause' : 'fa-solid fa-play';
         }
         if (mmAutoplayBtn) {
-            mmAutoplayBtn.classList.toggle('active', state.musicAutoplay);
+            mmAutoplayBtn.classList.toggle('active', !!state.musicAutoplay);
+        }
+        if (mmTasteTriggerBtn) {
+            const isForYou = !!(mmDrawer && mmDrawer.classList.contains('open') && document.getElementById('mm-tab-foryou-content')?.classList.contains('active'));
+            mmTasteTriggerBtn.classList.toggle('active', isForYou);
         }
 
         if (browserAudioPlayer) {
@@ -2169,6 +2343,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (mmCurrentTime) mmCurrentTime.textContent = formatAudioTime(cur);
             if (mmTotalTime && dur > 0) mmTotalTime.textContent = formatAudioTime(dur);
             if (mmSeekBar && dur > 0) mmSeekBar.value = (cur / dur) * 100;
+        }
+
+        if (isMusicModeActive) {
+            populateDrawerQueue();
         }
     }
 
@@ -2815,6 +2993,13 @@ document.addEventListener('DOMContentLoaded', () => {
         isMusicModeActive = true;
         musicModeScreen.classList.add('active');
         resize3DCanvas();
+        if (mmAutoplayBtn) {
+            mmAutoplayBtn.classList.toggle('active', !!state.musicAutoplay);
+        }
+        if (mmTasteTriggerBtn) {
+            const isForYou = !!(mmDrawer && mmDrawer.classList.contains('open') && document.getElementById('mm-tab-foryou-content')?.classList.contains('active'));
+            mmTasteTriggerBtn.classList.toggle('active', isForYou);
+        }
         syncMusicModeTrackInfo();
         populateDrawerQueue();
         populateDrawerLocal();
@@ -2826,6 +3011,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!musicModeScreen) return;
         isMusicModeActive = false;
         musicModeScreen.classList.remove('active');
+        if (mmDrawer) mmDrawer.classList.remove('open');
+        if (mmTasteTriggerBtn) mmTasteTriggerBtn.classList.remove('active');
         if (anim3DFrameId) cancelAnimationFrame(anim3DFrameId);
         if (autoMorphInterval) {
             clearInterval(autoMorphInterval);
@@ -2918,10 +3105,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Drawer Toggles
     if (mmToggleDrawerBtn && mmDrawer) {
-        mmToggleDrawerBtn.addEventListener('click', () => mmDrawer.classList.toggle('open'));
+        mmToggleDrawerBtn.addEventListener('click', () => {
+            mmDrawer.classList.toggle('open');
+            if (mmTasteTriggerBtn) {
+                const isForYou = mmDrawer.classList.contains('open') && document.getElementById('mm-tab-foryou-content')?.classList.contains('active');
+                mmTasteTriggerBtn.classList.toggle('active', !!isForYou);
+            }
+        });
     }
     if (mmDrawerCloseBtn && mmDrawer) {
-        mmDrawerCloseBtn.addEventListener('click', () => mmDrawer.classList.remove('open'));
+        mmDrawerCloseBtn.addEventListener('click', () => {
+            mmDrawer.classList.remove('open');
+            if (mmTasteTriggerBtn) mmTasteTriggerBtn.classList.remove('active');
+        });
     }
 
     // Drawer Tabs
@@ -2933,6 +3129,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const tabName = tab.getAttribute('data-tab');
             const targetContent = document.getElementById(`mm-tab-${tabName}-content`);
             if (targetContent) targetContent.classList.add('active');
+            if (mmTasteTriggerBtn) {
+                mmTasteTriggerBtn.classList.toggle('active', tabName === 'foryou' && mmDrawer && mmDrawer.classList.contains('open'));
+            }
         });
     });
 
@@ -3004,14 +3203,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (mmPrevBtn) {
         mmPrevBtn.addEventListener('click', () => {
-            if (prevTrackBtn) prevTrackBtn.click();
-            setTimeout(syncMusicModeTrackInfo, 100);
+            if (mmTrackTitle) mmTrackTitle.textContent = 'LOADING PREVIOUS TRACK...';
+            if (mmArtDisc) mmArtDisc.classList.add('spinning');
+            playPrevTrack();
+            syncMusicModeTrackInfo();
         });
     }
     if (mmNextBtn) {
-        mmNextBtn.addEventListener('click', () => {
-            if (nextTrackBtn) nextTrackBtn.click();
-            setTimeout(syncMusicModeTrackInfo, 100);
+        mmNextBtn.addEventListener('click', async () => {
+            if (mmTrackTitle) mmTrackTitle.textContent = 'FETCHING NEXT TRACK...';
+            if (mmTrackArtist) mmTrackArtist.textContent = 'Predicting track based on your music taste...';
+            if (mmArtDisc) mmArtDisc.classList.add('spinning');
+            await playNextTrack();
+            syncMusicModeTrackInfo();
         });
     }
     if (mmRewindBtn) {
@@ -3026,8 +3230,38 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (mmAutoplayBtn) {
         mmAutoplayBtn.addEventListener('click', () => {
-            if (musicAutoplayBtn) musicAutoplayBtn.click();
-            if (mmAutoplayBtn) mmAutoplayBtn.classList.toggle('active', state.musicAutoplay);
+            state.musicAutoplay = !state.musicAutoplay;
+            localStorage.setItem('jarvis_music_autoplay', state.musicAutoplay);
+            if (musicAutoplayBtn) {
+                musicAutoplayBtn.classList.toggle('active', state.musicAutoplay);
+                musicAutoplayBtn.title = `Autoplay Next Track: ${state.musicAutoplay ? 'ON' : 'OFF'}`;
+            }
+            mmAutoplayBtn.classList.toggle('active', state.musicAutoplay);
+            mmAutoplayBtn.title = `Continuous Autoplay: ${state.musicAutoplay ? 'ENABLED' : 'DISABLED'}`;
+            const statusMsg = state.musicAutoplay ? 'Continuous Autoplay enabled.' : 'Continuous Autoplay disabled.';
+            appendMessage('JARVIS', statusMsg);
+            speakText(statusMsg);
+        });
+    }
+    if (mmTasteTriggerBtn) {
+        mmTasteTriggerBtn.addEventListener('click', () => {
+            const isDrawerOpenWithForYou = mmDrawer && mmDrawer.classList.contains('open') && document.getElementById('mm-tab-foryou-content')?.classList.contains('active');
+            if (isDrawerOpenWithForYou) {
+                mmDrawer.classList.remove('open');
+                mmTasteTriggerBtn.classList.remove('active');
+            } else {
+                if (mmDrawer) {
+                    mmDrawer.classList.add('open');
+                    // Activate 'foryou' tab in drawer
+                    document.querySelectorAll('.mm-tab').forEach(t => {
+                        t.classList.toggle('active', t.getAttribute('data-tab') === 'foryou');
+                    });
+                    document.querySelectorAll('.mm-tab-content').forEach(c => {
+                        c.classList.toggle('active', c.id === 'mm-tab-foryou-content');
+                    });
+                }
+                mmTasteTriggerBtn.classList.add('active');
+            }
         });
     }
     if (mmSeekBar) {
@@ -3083,11 +3317,17 @@ document.addEventListener('DOMContentLoaded', () => {
     browserAudioPlayer.addEventListener('play', () => {
         if (mmPlayIcon) mmPlayIcon.className = 'fa-solid fa-pause';
         if (mmArtDisc) mmArtDisc.classList.add('spinning');
+        syncMusicModeTrackInfo();
     });
 
     browserAudioPlayer.addEventListener('pause', () => {
         if (mmPlayIcon) mmPlayIcon.className = 'fa-solid fa-play';
         if (mmArtDisc) mmArtDisc.classList.remove('spinning');
+        syncMusicModeTrackInfo();
+    });
+
+    browserAudioPlayer.addEventListener('loadeddata', () => {
+        syncMusicModeTrackInfo();
     });
 
     document.querySelectorAll('.mm-mix-card').forEach(btn => {
