@@ -1,28 +1,31 @@
 ================================================================================
           JARVIS & FRIDAY 2.0 — DESKTOP AI ASSISTANT SYSTEM
-                       TECHNOLOGY STACK SPECIFICATION
+                       COMPLETE TECHNICAL SPECIFICATION
 ================================================================================
 
 PROJECT: Desk-AI-Assistant (JARVIS & FRIDAY 2.0)
-TYPE: Cyberpunk Desktop AI Assistant & Media Streaming System
-ARCHITECTURE: Web-based Cyber HUD Client + Local Python Flask Microservices Backend
+TYPE: Cyberpunk Desktop AI Assistant, NLU Router & Universal Audio Streamer
+ARCHITECTURE: Web-based Cyber HUD Client + Local Python Flask Gateway + Gemini NLU Layer + Deterministic Execution Core
 
 --------------------------------------------------------------------------------
 1. CORE RUNTIME & ENVIRONMENT
 --------------------------------------------------------------------------------
 - Operating System: Windows (Windows 10 / Windows 11 64-bit)
-- Python Runtime: Python 3.10.6 (64-bit)
+- Python Runtime: Python 3.10+ / Python 3.14 (64-bit)
 - Execution Scripts:
   * start_jarvis_ui.bat (One-click Windows batch launcher)
   * run.py (Browser auto-launch daemon + Flask runner)
   * app.py (Direct server entry point)
+- Configuration & Secrets:
+  * .env / .env.example (Safe environment variables loading via python-dotenv)
+  * config/settings.py (Centralized configuration, security allowlists, timeouts)
 
 --------------------------------------------------------------------------------
 2. BACKEND & APPLICATION SERVER
 --------------------------------------------------------------------------------
 - Web Framework: Flask 3.1.0 (Werkzeug 3.1.3)
   * REST API Gateway providing JSON microservice endpoints:
-    - /api/command            : Intent processing and query execution
+    - /api/command            : Intent processing and query execution (Gemini + Fallback)
     - /api/tts/neural         : Real-time neural voice streaming
     - /api/voices             : Available neural voice models and personas
     - /api/speech/listen      : Backend microphone listening trigger
@@ -42,7 +45,29 @@ ARCHITECTURE: Web-based Cyber HUD Client + Local Python Flask Microservices Back
 - Network Sockets & Connectivity Probe: Python socket (Fast Google DNS 8.8.8.8 check)
 
 --------------------------------------------------------------------------------
-3. SPEECH SYNTHESIS & RECOGNITION (AI / TTS / STT)
+3. NATURAL-LANGUAGE INTENT UNDERSTANDING (GEMINI LLM LAYER)
+--------------------------------------------------------------------------------
+- Model Provider: Google Gemini Generative Language REST API (v1beta)
+- Active Model: gemini-3.5-flash-lite (configurable via GEMINI_MODEL)
+- Maximum Timeout: 15.0 seconds (configurable via GEMINI_TIMEOUT)
+- System Prompts:
+  * prompts/first_prompt.txt (Baseline intent router boundaries)
+  * prompts/current_prompt.txt (Production-grade prompt with Question Shield and parameter rules)
+- Protocol:
+  * HTTPS POST to https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent
+  * Transmitted securely via header 'x-goog-api-key' (never logged, never in URL query string)
+  * Strict JSON generation configured via response_mime_type: "application/json", temperature: 0.1
+- Zero-Execution Security Sandbox:
+  * Gemini only outputs structured JSON intent tokens
+  * Forbidden keys automatically rejected: {"command", "shell", "python", "exec", "eval", "code", "script", "os"}
+  * Allowed intent allowlist: {"OPEN_APPLICATION", "OPEN_WEBSITE", "PLAY_MUSIC", "MUSIC_TASTE", "SYSTEM_VOLUME", "SYSTEM_DIAGNOSTICS", "SYSTEM_CONTROL", "TAKE_SCREENSHOT", "TIME_QUERY", "DATE_QUERY", "CONVERT_UNITS", "KNOWLEDGE_QUERY", "MEMORY_OPERATION", "GENERAL_CONVERSATION", "NEEDS_CLARIFICATION", "UNKNOWN"}
+  * Application target allowlist: {"notepad", "calculator", "command_prompt", "powershell", "paint", "file_explorer", "task_manager", "control_panel", "camera", "settings", "vlc", "chrome"}
+- Zero-Downtime Fallback Protocol:
+  * Catches timeouts, connection errors, HTTP 429 rate limits, and schema violations
+  * Seamlessly triggers legacy deterministic regex/keyword router without downtime or crashes
+
+--------------------------------------------------------------------------------
+4. SPEECH SYNTHESIS & RECOGNITION (AI / TTS / STT)
 --------------------------------------------------------------------------------
 - Primary Neural TTS Engine (Cloud / Ultra-Low Latency):
   * edge-tts 7.2.8 (Microsoft Edge Neural Voice API)
@@ -62,13 +87,15 @@ ARCHITECTURE: Web-based Cyber HUD Client + Local Python Flask Microservices Back
     - Client-side browser offline speech synthesis (window.speechSynthesis)
 
 --------------------------------------------------------------------------------
-4. UNIVERSAL AUDIO & MEDIA STREAMING ENGINE
+5. UNIVERSAL AUDIO & MEDIA STREAMING ENGINE
 --------------------------------------------------------------------------------
 - Online Audio Stream Extraction:
-  * yt-dlp 2026.7.4
+  * yt-dlp 2026.8.19
   * Direct audio stream URL resolution (bestaudio/m4a/opus/mp3)
   * YouTube Android Client header emulation (bypasses 403 Forbidden and age-gates)
   * Automated audio title cleaner (removes "(Official Video)", "4K", cast lists)
+- Multi-Source Audio Handlers:
+  * JioSaavn & SoundCloud query extractors
 - Audio Stream Proxy:
   * Flask Streaming Proxy (/api/music/proxy) with Range header forwarding
   * Enables dynamic seeking, rewind, skip, and scrubbing on HTML5 audio players
@@ -79,42 +106,42 @@ ARCHITECTURE: Web-based Cyber HUD Client + Local Python Flask Microservices Back
   * Auto-generation of contextual music mixes ("Daily Top Mix", "Romantic Melodies", etc.)
 
 --------------------------------------------------------------------------------
-5. HARDWARE TELEMETRY & SYSTEM AUTOMATION
+6. HARDWARE TELEMETRY & SYSTEM AUTOMATION
 --------------------------------------------------------------------------------
 - Hardware & Telemetry Monitoring:
   * psutil 5.9.5
   * Real-time metrics: CPU load %, CPU core count, RAM utilization, Disk storage (C:),
     Battery percentage & charging status, System uptime & boot time
 - Desktop Automation & Control:
-  * pyautogui 0.9.53 & Pillow 10.0.1 (Screenshots, input automation)
-  * ctypes (Windows User32 & Win32 API volume controls, lock screen)
-  * webbrowser (Launching YouTube, Google, GitHub, Stack Overflow, etc.)
+  * PyAutoGUI 0.9.53 & Pillow 10.0.1 (Screenshots, visual archives)
+  * ctypes (Windows User32 LockWorkStation and audio endpoint volume adjustment)
+  * webbrowser (Launching YouTube, Google, GitHub, Stack Overflow)
 - Communications:
   * smtplib (Python standard library) with TLS encryption for Gmail SMTP dispatch
 
 --------------------------------------------------------------------------------
-6. KNOWLEDGE GRAPH, NLP & SELF-LEARNING INTELLIGENCE
+7. KNOWLEDGE GRAPH, NLP & PERSISTENT NEURAL MEMORY
 --------------------------------------------------------------------------------
 - Direct World Knowledge Graph:
   * Built-in instant semantic lookup for world capitals, Indian states, global leaders,
     tech CEOs, inventions, scientific phenomena, and world records (< 1ms response)
 - Question Shield:
-  * Regex-based semantic intent classifier separating queries from music triggers
+  * Intent disambiguation separating informational questions from music triggers
 - Encyclopedic Knowledge:
   * wikipedia 1.4.0 (Multilingual support for English & Hindi articles)
 - Autonomous Web Intelligence & Scraper:
   * DuckDuckGo Instant Answer API & HTML web scraper via requests 2.31.0
   * Autonomous 2-sentence conversational neural optimizer
 - Mathematical Calculation Engine:
-  * Safe arithmetic parser for spoken mathematical expressions
+  * Safe arithmetic parser for spoken mathematical expressions and unit conversions
 - Persistent Neural Memory:
   * brain_memory.json
-  * Profile storage (user name, personal facts)
+  * Profile storage (user name, personal facts, taught knowledge)
   * Cached web knowledge to avoid redundant web requests
   * Memory inspection and selective purge ("What have you learned?", "Forget [topic]")
 
 --------------------------------------------------------------------------------
-7. FRONTEND USER INTERFACE (CYBER HUD SPA)
+8. FRONTEND USER INTERFACE (CYBER HUD SPA)
 --------------------------------------------------------------------------------
 - Interface Type: Single Page Application (SPA) with responsive 3-column Cyberpunk layout
 - Markup: Semantic HTML5
@@ -137,22 +164,74 @@ ARCHITECTURE: Web-based Cyber HUD Client + Local Python Flask Microservices Back
   * FontAwesome 6.4.0 (Vector cyber icons)
 
 --------------------------------------------------------------------------------
-8. COMPLETE PYTHON DEPENDENCY MANIFEST
+9. HIGH-LEVEL DESIGN (HLD) & LOW-LEVEL DESIGN (LLD)
+--------------------------------------------------------------------------------
+- High-Level Architecture (HLD):
+  [User (Speech/Text)] -> [Cyber HUD SPA] -> [Flask Gateway /api/command]
+                             ↓
+              [Gemini Intent Router (NLU Layer)]
+            /                                   \
+      (Success)                               (Failure/Timeout/Offline)
+          ↓                                       ↓
+  [Strict Schema Validation]               [Legacy Deterministic Router]
+          ↓                                       ↓
+          +-------------> [Deterministic Execution Core] <-------------+
+                                 ↓
+         - App Launcher (SUPPORTED_APPLICATIONS allowlist)
+         - Music Streamer (yt-dlp, JioSaavn, SoundCloud, Local MP3s)
+         - System Automation (Volume, Screen Lock, Screenshot)
+         - Knowledge Engine (Neural Memory, Math, Wikipedia, DDG)
+                                 ↓
+                     [Edge Neural TTS / SAPI5]
+                                 ↓
+                     [Cyber HUD Audio & Feed Response]
+
+- Low-Level Architecture (LLD):
+  * GeminiRouter (services/gemini_router.py):
+    - Configured with API key, model, timeout
+    - route(query) -> GeminiIntent
+    - _validate_and_normalize(raw_data) -> enforces schema and allowlists
+  * GeminiIntent:
+    - Typed dataclass: intent, target, query, parameters, latency_ms, is_valid
+  * AssistantCore (assistant_core.py):
+    - execute_command() -> coordinates LLM NLU vs Deterministic fallback
+    - _dispatch_intent() -> executes action deterministically from validated intent
+    - _execute_deterministic_command() -> legacy regex/keyword matching engine
+  * NeuralMemoryLearner (assistant_core.py):
+    - Persistent associative neural memory in brain_memory.json
+
+- Core Design Patterns:
+  * Singleton Pattern (assistant_instance, gemini_router)
+  * Strategy & Fallback Pattern (Primary LLM strategy with automatic deterministic fallback)
+  * Dispatcher Pattern (_dispatch_intent maps intents to concrete handlers)
+  * Adapter Pattern (Unified music abstraction across YouTube, JioSaavn, and Local)
+  * Defense-in-Depth Pattern (Strict allowlisting on apps, websites, and audio proxy CDNs)
+
+--------------------------------------------------------------------------------
+10. EVALUATION & BENCHMARK SUITE
+--------------------------------------------------------------------------------
+- Test Dataset: evaluation/test_cases.json (28 cases across 9 categories)
+- Evaluation Script: evaluation/evaluate.py
+  * Automated measurement of Intent Accuracy, Parameter Accuracy, Valid Schema Rate,
+    Clarification Handling, Unsupported Handling, and Average Latency
+- Regression Test Suite: evaluation/regression_test.py (13-point test suite)
+- Documentation: evaluation/README.md & docs/LLM_INTEGRATION.md
+
+--------------------------------------------------------------------------------
+11. COMPLETE PYTHON DEPENDENCY MANIFEST
 --------------------------------------------------------------------------------
 Package               Version       Purpose in Project
 --------------------  ------------  ------------------------------------------------
 Flask                 3.1.0         Web framework & REST API gateway
 Werkzeug              3.1.3         WSGI web server utility
 edge-tts              7.2.8         Microsoft Edge Neural TTS voice synthesizer
-yt-dlp                2026.7.4      Audio stream extraction & YouTube query resolver
+yt-dlp                2026.8.19     Audio stream extraction & YouTube query resolver
 psutil                5.9.5         CPU, RAM, Disk, Battery, and Uptime telemetry
-SpeechRecognition     3.10.1        Microphone speech-to-text processing
-PyAudio               0.2.11        Audio I/O stream for microphone capture
-pyttsx3               2.90          Offline SAPI5 text-to-speech fallback engine
+SpeechRecognition     3.17.0        Microphone speech-to-text processing
+pyttsx3               2.99          Offline SAPI5 text-to-speech fallback engine
 wikipedia             1.4.0         Encyclopedic information search (EN / HI)
-requests              2.31.0        HTTP client for web scraping & API queries
-PyAutoGUI             0.9.53        Desktop GUI automation & screenshot capture
-Pillow                10.0.1        Image processing for desktop captures
-comtypes              1.2.0         Windows COM interface for SAPI5 TTS
-pypiwin32 / pywin32   306           Windows native API integration
+requests              2.31.0        HTTP client for Gemini REST, Wikipedia, and audio proxy
+python-dotenv         1.2.4         Environment variable configuration loader (.env)
+comtypes              1.4.16        Windows COM interface for SAPI5 TTS
+pypiwin32 / pywin32   312           Windows native API integration
 ================================================================================

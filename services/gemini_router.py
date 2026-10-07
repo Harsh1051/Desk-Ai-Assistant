@@ -56,6 +56,41 @@ class GeminiIntent:
         }
 
 
+@dataclass
+class GeminiRoutingResult:
+    """Detailed metadata and diagnostic result of a Gemini routing attempt.
+    
+    Explicitly separates Model Quality (schema/intent/parameters) from
+    Infrastructure Availability (HTTP 429 rate limit, timeouts, network errors).
+    """
+    intent_obj: Optional[GeminiIntent] = None
+    status: str = "SUCCESS"  # SUCCESS, SCHEMA_ERROR, TIMEOUT, RATE_LIMIT, API_ERROR, NETWORK_ERROR, NO_API_KEY, SKIPPED
+    error_type: Optional[str] = None
+    http_status: Optional[int] = None
+    latency_ms: float = 0.0
+    raw_response: Optional[str] = None
+    fallback_triggered: bool = False
+    error_message: Optional[str] = None
+
+
+# Ambiguous pronouns and generic placeholders that must trigger clarification instead of guessing
+AMBIGUOUS_TARGET_PLACEHOLDERS = {
+    "that", "this", "it", "that thing", "this thing", "the thing", "thing",
+    "app", "application", "the app", "the application", "program", "the program",
+    "software", "something", "an app", "any app"
+}
+AMBIGUOUS_QUERY_PLACEHOLDERS = {
+    "that", "this", "that thing", "this thing", "it", "that song", "this song",
+    "the song", "song", "music", "audio", "track", "something"
+}
+AMBIGUOUS_VOLUME_ACTIONS = {
+    "adjust", "change", "set", "modify", "volume", "sound"
+}
+AMBIGUOUS_MEMORY_PLACEHOLDERS = {
+    "that", "this", "it", "something", "this thing", "that thing"
+}
+
+
 class GeminiRouter:
     """Natural Language Intent Router powered by Gemini Flash models.
     
@@ -71,7 +106,7 @@ class GeminiRouter:
         prompt_path: Optional[Path] = None,
     ):
         self.api_key = (api_key or GEMINI_API_KEY or "").strip()
-        self.model = (model or GEMINI_MODEL or "gemini-2.5-flash").strip()
+        self.model = (model or GEMINI_MODEL or "gemini-3.5-flash-lite").strip()
         self.timeout = float(timeout if timeout is not None else GEMINI_TIMEOUT)
         self.prompt_path = prompt_path or (BASE_DIR / "prompts" / "current_prompt.txt")
         self.system_prompt = self._load_prompt()
@@ -159,13 +194,13 @@ class GeminiRouter:
         # Domain-specific validation & normalization
         # ----------------------------------------------------------------------
         if intent_name == "OPEN_APPLICATION":
-            if not target:
-                # Missing application name -> NEEDS_CLARIFICATION
+            if not target or target.lower().strip() in AMBIGUOUS_TARGET_PLACEHOLDERS:
+                # Missing or ambiguous application name -> NEEDS_CLARIFICATION
                 return True, GeminiIntent(
                     intent="NEEDS_CLARIFICATION",
                     target=None,
                     query=None,
-                    parameters={"missing_field": "target", "reason": "No application specified"},
+                    parameters={"missing_field": "target", "reason": "No specific application name provided"},
                 ), None
 
             canonical_target = APPLICATION_ALIASES.get(target.lower())
@@ -180,7 +215,7 @@ class GeminiRouter:
             target = canonical_target
 
         elif intent_name == "OPEN_WEBSITE":
-            if not target:
+            if not target or target.lower().strip() in AMBIGUOUS_TARGET_PLACEHOLDERS or target.lower().strip() in ("website", "site", "web"):
                 return True, GeminiIntent(
                     intent="NEEDS_CLARIFICATION",
                     target=None,
@@ -200,7 +235,7 @@ class GeminiRouter:
 
         elif intent_name == "SYSTEM_VOLUME":
             action = str(params.get("action", "")).lower().strip()
-            if action not in SUPPORTED_VOLUME_ACTIONS:
+            if not action or action in AMBIGUOUS_VOLUME_ACTIONS or action not in SUPPORTED_VOLUME_ACTIONS:
                 # Ambiguous volume command -> NEEDS_CLARIFICATION
                 return True, GeminiIntent(
                     intent="NEEDS_CLARIFICATION",
@@ -216,14 +251,42 @@ class GeminiRouter:
                 action = "play"
             params["action"] = action
 
-            # If action is 'play' but query is empty or missing, ask for clarification
-            if action == "play" and not query:
+            # If action is 'play' but query is empty or ambiguous, ask for clarification
+            if action == "play" and (not query or query.lower().strip() in AMBIGUOUS_QUERY_PLACEHOLDERS):
                 return True, GeminiIntent(
                     intent="NEEDS_CLARIFICATION",
                     target=None,
                     query=None,
                     parameters={"missing_field": "query", "reason": "Song or music query not specified"},
                 ), None
+
+        elif intent_name == "MEMORY_OPERATION":
+            action = params.get("action", "inspect")
+            if action in ("teach", "remember", "forget") and (not query or query.lower().strip() in AMBIGUOUS_MEMORY_PLACEHOLDERS):
+                return True, GeminiIntent(
+                    intent="NEEDS_CLARIFICATION",
+                    target=None,
+                    query=None,
+                    parameters={"missing_field": "query", "reason": "No specific fact content provided to remember or forget"},
+                ), None
+
+        elif intent_name == "NEEDS_CLARIFICATION":
+            return True, GeminiIntent(
+                intent="NEEDS_CLARIFICATION",
+                target=None,
+                query=None,
+                parameters=params,
+                is_valid=True,
+            ), None
+
+        elif intent_name == "UNKNOWN":
+            return True, GeminiIntent(
+                intent="UNKNOWN",
+                target=target,
+                query=query,
+                parameters=params,
+                is_valid=True,
+            ), None
 
         validated_intent = GeminiIntent(
             intent=intent_name,
@@ -234,21 +297,30 @@ class GeminiRouter:
         )
         return True, validated_intent, None
 
-    def route(self, query: str) -> Optional[GeminiIntent]:
-        """Routes a natural-language query to a structured, validated intent.
-        
-        Returns a validated GeminiIntent on success, or None on any failure
-        (triggering deterministic fallback in the caller).
+    def route_with_meta(self, query: str) -> GeminiRoutingResult:
+        """Routes a natural-language query to a structured, validated intent,
+        returning full execution diagnostics and categorizing failures into:
+        - SUCCESS: Valid Gemini response adhering to JSON schema
+        - SCHEMA_ERROR: Invalid JSON or schema violation
+        - TIMEOUT: API exceeded timeout deadline
+        - RATE_LIMIT: HTTP 429 rate limit received
+        - API_ERROR: Non-200 HTTP responses, empty candidates
+        - NETWORK_ERROR: Connection or DNS errors
+        - NO_API_KEY / SKIPPED: Pre-flight conditions
         """
         if not query or not isinstance(query, str) or not query.strip():
-            return None
+            return GeminiRoutingResult(status="SKIPPED", fallback_triggered=True)
 
         clean_query = query.strip()
 
-        # Check API key availability
         if not self.is_available():
             logger.debug("Gemini API key not configured. Triggering deterministic fallback.")
-            return None
+            return GeminiRoutingResult(
+                status="NO_API_KEY",
+                error_type="NO_API_KEY",
+                error_message="GEMINI_API_KEY is not set",
+                fallback_triggered=True
+            )
 
         start_time = time.perf_counter()
         query_snippet = clean_query if len(clean_query) <= 60 else clean_query[:57] + "..."
@@ -275,6 +347,7 @@ class GeminiRouter:
             }
         }
 
+        raw_text = ""
         try:
             resp = requests.post(
                 endpoint,
@@ -289,7 +362,14 @@ class GeminiRouter:
                     "Gemini API rate limit exceeded (HTTP 429) in %.1fms. Triggering deterministic fallback.",
                     latency_ms
                 )
-                return None
+                return GeminiRoutingResult(
+                    status="RATE_LIMIT",
+                    error_type="HTTP_429",
+                    http_status=429,
+                    latency_ms=round(latency_ms, 2),
+                    error_message="HTTP 429: Rate limit exceeded",
+                    fallback_triggered=True
+                )
 
             if resp.status_code != 200:
                 logger.warning(
@@ -298,31 +378,55 @@ class GeminiRouter:
                     latency_ms,
                     resp.text[:120]
                 )
-                return None
+                return GeminiRoutingResult(
+                    status="API_ERROR",
+                    error_type=f"HTTP_{resp.status_code}",
+                    http_status=resp.status_code,
+                    latency_ms=round(latency_ms, 2),
+                    error_message=resp.text[:150],
+                    fallback_triggered=True
+                )
 
             data = resp.json()
             candidates = data.get("candidates", [])
             if not candidates:
                 logger.warning("Gemini returned empty candidates. Triggering deterministic fallback.")
-                return None
+                return GeminiRoutingResult(
+                    status="API_ERROR",
+                    error_type="EMPTY_CANDIDATES",
+                    latency_ms=round(latency_ms, 2),
+                    error_message="Response contained no candidates",
+                    fallback_triggered=True
+                )
 
             raw_text = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
             if not raw_text:
                 logger.warning("Gemini returned empty text content. Triggering deterministic fallback.")
-                return None
+                return GeminiRoutingResult(
+                    status="API_ERROR",
+                    error_type="EMPTY_TEXT",
+                    latency_ms=round(latency_ms, 2),
+                    error_message="Candidate contained empty text",
+                    fallback_triggered=True
+                )
 
-            # Parse JSON
             cleaned_json_str = self._strip_markdown_json(raw_text)
             parsed_data = json.loads(cleaned_json_str)
 
-            # Schema validation & security normalization
             is_valid, intent_obj, error_reason = self._validate_and_normalize(parsed_data)
             if not is_valid or intent_obj is None:
                 logger.warning(
                     "Gemini output schema validation failed: %s. Triggering deterministic fallback.",
                     error_reason
                 )
-                return None
+                return GeminiRoutingResult(
+                    status="SCHEMA_ERROR",
+                    error_type="SCHEMA_VALIDATION_FAILED",
+                    latency_ms=round(latency_ms, 2),
+                    raw_response=cleaned_json_str,
+                    error_message=error_reason,
+                    fallback_triggered=True
+                )
 
             intent_obj.latency_ms = round(latency_ms, 2)
             intent_obj.raw_response = cleaned_json_str
@@ -334,7 +438,13 @@ class GeminiRouter:
                 intent_obj.target,
                 intent_obj.query
             )
-            return intent_obj
+            return GeminiRoutingResult(
+                intent_obj=intent_obj,
+                status="SUCCESS",
+                latency_ms=round(latency_ms, 2),
+                raw_response=cleaned_json_str,
+                fallback_triggered=False
+            )
 
         except requests.exceptions.Timeout:
             latency_ms = (time.perf_counter() - start_time) * 1000
@@ -343,7 +453,13 @@ class GeminiRouter:
                 self.timeout,
                 latency_ms
             )
-            return None
+            return GeminiRoutingResult(
+                status="TIMEOUT",
+                error_type="TIMEOUT",
+                latency_ms=round(latency_ms, 2),
+                error_message=f"Request timed out after {self.timeout}s",
+                fallback_triggered=True
+            )
 
         except requests.exceptions.ConnectionError as ce:
             latency_ms = (time.perf_counter() - start_time) * 1000
@@ -352,7 +468,13 @@ class GeminiRouter:
                 latency_ms,
                 ce
             )
-            return None
+            return GeminiRoutingResult(
+                status="NETWORK_ERROR",
+                error_type="CONNECTION_ERROR",
+                latency_ms=round(latency_ms, 2),
+                error_message=str(ce),
+                fallback_triggered=True
+            )
 
         except json.JSONDecodeError as je:
             latency_ms = (time.perf_counter() - start_time) * 1000
@@ -361,7 +483,14 @@ class GeminiRouter:
                 latency_ms,
                 je
             )
-            return None
+            return GeminiRoutingResult(
+                status="SCHEMA_ERROR",
+                error_type="JSON_DECODE_ERROR",
+                latency_ms=round(latency_ms, 2),
+                raw_response=raw_text or None,
+                error_message=str(je),
+                fallback_triggered=True
+            )
 
         except Exception as exc:
             latency_ms = (time.perf_counter() - start_time) * 1000
@@ -370,7 +499,22 @@ class GeminiRouter:
                 latency_ms,
                 exc
             )
-            return None
+            return GeminiRoutingResult(
+                status="API_ERROR",
+                error_type="UNEXPECTED_ERROR",
+                latency_ms=round(latency_ms, 2),
+                error_message=str(exc),
+                fallback_triggered=True
+            )
+
+    def route(self, query: str) -> Optional[GeminiIntent]:
+        """Routes a natural-language query to a structured, validated intent.
+        
+        Returns a validated GeminiIntent on success, or None on any failure
+        (triggering deterministic fallback in the caller).
+        """
+        result = self.route_with_meta(query)
+        return result.intent_obj
 
 
 # Global singleton router instance
