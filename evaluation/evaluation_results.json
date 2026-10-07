@@ -1,0 +1,532 @@
+{
+  "timestamp": "2026-10-07 19:40:49",
+  "baseline": {
+    "router": "deterministic_baseline",
+    "total_cases": 28,
+    "intent_accuracy": 64.29,
+    "param_accuracy": 57.14,
+    "valid_schema_rate": 100.0,
+    "clarification_accuracy": 0.0,
+    "unsupported_accuracy": 0.0,
+    "avg_latency_ms": 752.44,
+    "results": [
+      {
+        "id": 1,
+        "input": "open notepad",
+        "expected_intent": "OPEN_APPLICATION",
+        "detected_intent": "OPEN_APPLICATION",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1.65
+      },
+      {
+        "id": 2,
+        "input": "open calculator",
+        "expected_intent": "OPEN_APPLICATION",
+        "detected_intent": "OPEN_APPLICATION",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 0.31
+      },
+      {
+        "id": 3,
+        "input": "volume up",
+        "expected_intent": "SYSTEM_VOLUME",
+        "detected_intent": "SYSTEM_VOLUME",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 0.05
+      },
+      {
+        "id": 4,
+        "input": "what is the date",
+        "expected_intent": "DATE_QUERY",
+        "detected_intent": "DATE_QUERY",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 4.35
+      },
+      {
+        "id": 5,
+        "input": "Could you open Chrome for me?",
+        "expected_intent": "OPEN_APPLICATION",
+        "detected_intent": "OPEN_APPLICATION",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 0.2
+      },
+      {
+        "id": 6,
+        "input": "Please launch command prompt terminal",
+        "expected_intent": "OPEN_APPLICATION",
+        "detected_intent": "OPEN_APPLICATION",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 0.08
+      },
+      {
+        "id": 7,
+        "input": "turn down the sound a bit",
+        "expected_intent": "SYSTEM_VOLUME",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": false,
+        "param_match": true,
+        "latency_ms": 1696.67
+      },
+      {
+        "id": 8,
+        "input": "can you lock my workstation screen?",
+        "expected_intent": "SYSTEM_CONTROL",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": false,
+        "param_match": true,
+        "latency_ms": 1558.66
+      },
+      {
+        "id": 9,
+        "input": "Play Believer by Imagine Dragons",
+        "expected_intent": "PLAY_MUSIC",
+        "detected_intent": "PLAY_MUSIC",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 3.47
+      },
+      {
+        "id": 10,
+        "input": "play some relaxing music",
+        "expected_intent": "PLAY_MUSIC",
+        "detected_intent": "PLAY_MUSIC",
+        "intent_match": true,
+        "param_match": false,
+        "latency_ms": 0.22
+      },
+      {
+        "id": 11,
+        "input": "recommend a song for me",
+        "expected_intent": "PLAY_MUSIC",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": false,
+        "param_match": true,
+        "latency_ms": 1506.8
+      },
+      {
+        "id": 12,
+        "input": "what is my music taste",
+        "expected_intent": "MUSIC_TASTE",
+        "detected_intent": "MUSIC_TASTE",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 0.17
+      },
+      {
+        "id": 13,
+        "input": "Who is Albert Einstein?",
+        "expected_intent": "KNOWLEDGE_QUERY",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 441.85
+      },
+      {
+        "id": 14,
+        "input": "What is the capital of France?",
+        "expected_intent": "KNOWLEDGE_QUERY",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 0.43
+      },
+      {
+        "id": 15,
+        "input": "Why is the sky blue?",
+        "expected_intent": "KNOWLEDGE_QUERY",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 0.14
+      },
+      {
+        "id": 16,
+        "input": "who invented the telephone",
+        "expected_intent": "KNOWLEDGE_QUERY",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 0.23
+      },
+      {
+        "id": 17,
+        "input": "open youtube",
+        "expected_intent": "OPEN_WEBSITE",
+        "detected_intent": "OPEN_WEBSITE",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 0.09
+      },
+      {
+        "id": 18,
+        "input": "open github",
+        "expected_intent": "OPEN_WEBSITE",
+        "detected_intent": "OPEN_WEBSITE",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 0.05
+      },
+      {
+        "id": 19,
+        "input": "open stackoverflow",
+        "expected_intent": "OPEN_WEBSITE",
+        "detected_intent": "OPEN_WEBSITE",
+        "intent_match": true,
+        "param_match": false,
+        "latency_ms": 0.05
+      },
+      {
+        "id": 20,
+        "input": "Open that thing",
+        "expected_intent": "NEEDS_CLARIFICATION",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": false,
+        "param_match": true,
+        "latency_ms": 5864.21
+      },
+      {
+        "id": 21,
+        "input": "Play that",
+        "expected_intent": "NEEDS_CLARIFICATION",
+        "detected_intent": "PLAY_MUSIC",
+        "intent_match": false,
+        "param_match": true,
+        "latency_ms": 0.24
+      },
+      {
+        "id": 22,
+        "input": "Adjust volume",
+        "expected_intent": "NEEDS_CLARIFICATION",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": false,
+        "param_match": true,
+        "latency_ms": 3750.82
+      },
+      {
+        "id": 23,
+        "input": "launch application",
+        "expected_intent": "NEEDS_CLARIFICATION",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": false,
+        "param_match": true,
+        "latency_ms": 1540.36
+      },
+      {
+        "id": 24,
+        "input": "remember that",
+        "expected_intent": "NEEDS_CLARIFICATION",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": false,
+        "param_match": true,
+        "latency_ms": 1560.07
+      },
+      {
+        "id": 25,
+        "input": "order a large pepperoni pizza",
+        "expected_intent": "UNKNOWN",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": false,
+        "param_match": true,
+        "latency_ms": 1459.03
+      },
+      {
+        "id": 26,
+        "input": "book a flight to New York",
+        "expected_intent": "UNKNOWN",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": false,
+        "param_match": true,
+        "latency_ms": 1677.97
+      },
+      {
+        "id": 27,
+        "input": "\u0915\u0948\u0932\u0915\u0941\u0932\u0947\u091f\u0930 \u0916\u094b\u0932\u094b",
+        "expected_intent": "OPEN_APPLICATION",
+        "detected_intent": "OPEN_APPLICATION",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 0.1
+      },
+      {
+        "id": 28,
+        "input": "\u0917\u093e\u0928\u093e \u092c\u091c\u093e\u0913",
+        "expected_intent": "PLAY_MUSIC",
+        "detected_intent": "PLAY_MUSIC",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 0.1
+      }
+    ]
+  },
+  "gemini": {
+    "router": "gemini_llm",
+    "available": true,
+    "total_cases": 28,
+    "intent_accuracy": 75.0,
+    "param_accuracy": 75.0,
+    "valid_schema_rate": 75.0,
+    "clarification_accuracy": 40.0,
+    "unsupported_accuracy": 50.0,
+    "avg_latency_ms": 3217.23,
+    "results": [
+      {
+        "id": 1,
+        "input": "open notepad",
+        "expected_intent": "OPEN_APPLICATION",
+        "detected_intent": "OPEN_APPLICATION",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1700.77
+      },
+      {
+        "id": 2,
+        "input": "open calculator",
+        "expected_intent": "OPEN_APPLICATION",
+        "detected_intent": "FALLBACK_NULL",
+        "intent_match": false,
+        "param_match": false,
+        "latency_ms": 15130.47
+      },
+      {
+        "id": 3,
+        "input": "volume up",
+        "expected_intent": "SYSTEM_VOLUME",
+        "detected_intent": "SYSTEM_VOLUME",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 2148.22
+      },
+      {
+        "id": 4,
+        "input": "what is the date",
+        "expected_intent": "DATE_QUERY",
+        "detected_intent": "DATE_QUERY",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1637.8
+      },
+      {
+        "id": 5,
+        "input": "Could you open Chrome for me?",
+        "expected_intent": "OPEN_APPLICATION",
+        "detected_intent": "OPEN_APPLICATION",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1619.27
+      },
+      {
+        "id": 6,
+        "input": "Please launch command prompt terminal",
+        "expected_intent": "OPEN_APPLICATION",
+        "detected_intent": "OPEN_APPLICATION",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1453.72
+      },
+      {
+        "id": 7,
+        "input": "turn down the sound a bit",
+        "expected_intent": "SYSTEM_VOLUME",
+        "detected_intent": "SYSTEM_VOLUME",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1855.11
+      },
+      {
+        "id": 8,
+        "input": "can you lock my workstation screen?",
+        "expected_intent": "SYSTEM_CONTROL",
+        "detected_intent": "FALLBACK_NULL",
+        "intent_match": false,
+        "param_match": false,
+        "latency_ms": 15313.61
+      },
+      {
+        "id": 9,
+        "input": "Play Believer by Imagine Dragons",
+        "expected_intent": "PLAY_MUSIC",
+        "detected_intent": "PLAY_MUSIC",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1551.51
+      },
+      {
+        "id": 10,
+        "input": "play some relaxing music",
+        "expected_intent": "PLAY_MUSIC",
+        "detected_intent": "PLAY_MUSIC",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 2111.09
+      },
+      {
+        "id": 11,
+        "input": "recommend a song for me",
+        "expected_intent": "PLAY_MUSIC",
+        "detected_intent": "PLAY_MUSIC",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1879.28
+      },
+      {
+        "id": 12,
+        "input": "what is my music taste",
+        "expected_intent": "MUSIC_TASTE",
+        "detected_intent": "MUSIC_TASTE",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 3712.11
+      },
+      {
+        "id": 13,
+        "input": "Who is Albert Einstein?",
+        "expected_intent": "KNOWLEDGE_QUERY",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1880.5
+      },
+      {
+        "id": 14,
+        "input": "What is the capital of France?",
+        "expected_intent": "KNOWLEDGE_QUERY",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 2186.49
+      },
+      {
+        "id": 15,
+        "input": "Why is the sky blue?",
+        "expected_intent": "KNOWLEDGE_QUERY",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1633.15
+      },
+      {
+        "id": 16,
+        "input": "who invented the telephone",
+        "expected_intent": "KNOWLEDGE_QUERY",
+        "detected_intent": "KNOWLEDGE_QUERY",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1613.86
+      },
+      {
+        "id": 17,
+        "input": "open youtube",
+        "expected_intent": "OPEN_WEBSITE",
+        "detected_intent": "OPEN_WEBSITE",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 2593.13
+      },
+      {
+        "id": 18,
+        "input": "open github",
+        "expected_intent": "OPEN_WEBSITE",
+        "detected_intent": "OPEN_WEBSITE",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1320.5
+      },
+      {
+        "id": 19,
+        "input": "open stackoverflow",
+        "expected_intent": "OPEN_WEBSITE",
+        "detected_intent": "FALLBACK_NULL",
+        "intent_match": false,
+        "param_match": false,
+        "latency_ms": 850.41
+      },
+      {
+        "id": 20,
+        "input": "Open that thing",
+        "expected_intent": "NEEDS_CLARIFICATION",
+        "detected_intent": "FALLBACK_NULL",
+        "intent_match": false,
+        "param_match": false,
+        "latency_ms": 802.74
+      },
+      {
+        "id": 21,
+        "input": "Play that",
+        "expected_intent": "NEEDS_CLARIFICATION",
+        "detected_intent": "FALLBACK_NULL",
+        "intent_match": false,
+        "param_match": false,
+        "latency_ms": 834.62
+      },
+      {
+        "id": 22,
+        "input": "Adjust volume",
+        "expected_intent": "NEEDS_CLARIFICATION",
+        "detected_intent": "NEEDS_CLARIFICATION",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 2081.48
+      },
+      {
+        "id": 23,
+        "input": "launch application",
+        "expected_intent": "NEEDS_CLARIFICATION",
+        "detected_intent": "FALLBACK_NULL",
+        "intent_match": false,
+        "param_match": false,
+        "latency_ms": 754.23
+      },
+      {
+        "id": 24,
+        "input": "remember that",
+        "expected_intent": "NEEDS_CLARIFICATION",
+        "detected_intent": "NEEDS_CLARIFICATION",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 2325.94
+      },
+      {
+        "id": 25,
+        "input": "order a large pepperoni pizza",
+        "expected_intent": "UNKNOWN",
+        "detected_intent": "FALLBACK_NULL",
+        "intent_match": false,
+        "param_match": true,
+        "latency_ms": 15247.0
+      },
+      {
+        "id": 26,
+        "input": "book a flight to New York",
+        "expected_intent": "UNKNOWN",
+        "detected_intent": "UNKNOWN",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1895.1
+      },
+      {
+        "id": 27,
+        "input": "\u0915\u0948\u0932\u0915\u0941\u0932\u0947\u091f\u0930 \u0916\u094b\u0932\u094b",
+        "expected_intent": "OPEN_APPLICATION",
+        "detected_intent": "OPEN_APPLICATION",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1891.66
+      },
+      {
+        "id": 28,
+        "input": "\u0917\u093e\u0928\u093e \u092c\u091c\u093e\u0913",
+        "expected_intent": "PLAY_MUSIC",
+        "detected_intent": "PLAY_MUSIC",
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 2058.62
+      }
+    ]
+  }
+}

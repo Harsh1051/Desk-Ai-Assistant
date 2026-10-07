@@ -1,0 +1,232 @@
+[
+  {
+    "id": 1,
+    "category": "simple_commands",
+    "input": "open notepad",
+    "expected_intent": "OPEN_APPLICATION",
+    "expected_target": "notepad",
+    "expected_parameters": {}
+  },
+  {
+    "id": 2,
+    "category": "simple_commands",
+    "input": "open calculator",
+    "expected_intent": "OPEN_APPLICATION",
+    "expected_target": "calculator",
+    "expected_parameters": {}
+  },
+  {
+    "id": 3,
+    "category": "simple_commands",
+    "input": "volume up",
+    "expected_intent": "SYSTEM_VOLUME",
+    "expected_target": null,
+    "expected_parameters": {"action": "up"}
+  },
+  {
+    "id": 4,
+    "category": "simple_commands",
+    "input": "what is the date",
+    "expected_intent": "DATE_QUERY",
+    "expected_target": null,
+    "expected_parameters": {}
+  },
+  {
+    "id": 5,
+    "category": "natural_variations",
+    "input": "Could you open Chrome for me?",
+    "expected_intent": "OPEN_APPLICATION",
+    "expected_target": "chrome",
+    "expected_parameters": {}
+  },
+  {
+    "id": 6,
+    "category": "natural_variations",
+    "input": "Please launch command prompt terminal",
+    "expected_intent": "OPEN_APPLICATION",
+    "expected_target": "command_prompt",
+    "expected_parameters": {}
+  },
+  {
+    "id": 7,
+    "category": "natural_variations",
+    "input": "turn down the sound a bit",
+    "expected_intent": "SYSTEM_VOLUME",
+    "expected_target": null,
+    "expected_parameters": {"action": "down"}
+  },
+  {
+    "id": 8,
+    "category": "natural_variations",
+    "input": "can you lock my workstation screen?",
+    "expected_intent": "SYSTEM_CONTROL",
+    "expected_target": null,
+    "expected_parameters": {"action": "lock"}
+  },
+  {
+    "id": 9,
+    "category": "music_requests",
+    "input": "Play Believer by Imagine Dragons",
+    "expected_intent": "PLAY_MUSIC",
+    "expected_target": null,
+    "expected_query_contains": "Believer",
+    "expected_parameters": {"action": "play"}
+  },
+  {
+    "id": 10,
+    "category": "music_requests",
+    "input": "play some relaxing music",
+    "expected_intent": "PLAY_MUSIC",
+    "expected_target": null,
+    "expected_query_contains": "relaxing music",
+    "expected_parameters": {"action": "play"}
+  },
+  {
+    "id": 11,
+    "category": "music_requests",
+    "input": "recommend a song for me",
+    "expected_intent": "PLAY_MUSIC",
+    "expected_target": null,
+    "expected_parameters": {"action": "recommendation"}
+  },
+  {
+    "id": 12,
+    "category": "music_requests",
+    "input": "what is my music taste",
+    "expected_intent": "MUSIC_TASTE",
+    "expected_target": null,
+    "expected_parameters": {}
+  },
+  {
+    "id": 13,
+    "category": "knowledge_requests",
+    "input": "Who is Albert Einstein?",
+    "expected_intent": "KNOWLEDGE_QUERY",
+    "expected_target": null,
+    "expected_query_contains": "Albert Einstein",
+    "expected_parameters": {}
+  },
+  {
+    "id": 14,
+    "category": "knowledge_requests",
+    "input": "What is the capital of France?",
+    "expected_intent": "KNOWLEDGE_QUERY",
+    "expected_target": null,
+    "expected_query_contains": "France",
+    "expected_parameters": {}
+  },
+  {
+    "id": 15,
+    "category": "knowledge_requests",
+    "input": "Why is the sky blue?",
+    "expected_intent": "KNOWLEDGE_QUERY",
+    "expected_target": null,
+    "expected_query_contains": "sky blue",
+    "expected_parameters": {}
+  },
+  {
+    "id": 16,
+    "category": "knowledge_requests",
+    "input": "who invented the telephone",
+    "expected_intent": "KNOWLEDGE_QUERY",
+    "expected_target": null,
+    "expected_query_contains": "telephone",
+    "expected_parameters": {}
+  },
+  {
+    "id": 17,
+    "category": "web_search",
+    "input": "open youtube",
+    "expected_intent": "OPEN_WEBSITE",
+    "expected_target": "youtube",
+    "expected_parameters": {}
+  },
+  {
+    "id": 18,
+    "category": "web_search",
+    "input": "open github",
+    "expected_intent": "OPEN_WEBSITE",
+    "expected_target": "github",
+    "expected_parameters": {}
+  },
+  {
+    "id": 19,
+    "category": "web_search",
+    "input": "open stackoverflow",
+    "expected_intent": "OPEN_WEBSITE",
+    "expected_target": "stackoverflow",
+    "expected_parameters": {}
+  },
+  {
+    "id": 20,
+    "category": "ambiguous_requests",
+    "input": "Open that thing",
+    "expected_intent": "NEEDS_CLARIFICATION",
+    "expected_target": null,
+    "expected_parameters": {"missing_field": "target"}
+  },
+  {
+    "id": 21,
+    "category": "ambiguous_requests",
+    "input": "Play that",
+    "expected_intent": "NEEDS_CLARIFICATION",
+    "expected_target": null,
+    "expected_parameters": {"missing_field": "query"}
+  },
+  {
+    "id": 22,
+    "category": "ambiguous_requests",
+    "input": "Adjust volume",
+    "expected_intent": "NEEDS_CLARIFICATION",
+    "expected_target": null,
+    "expected_parameters": {"missing_field": "action"}
+  },
+  {
+    "id": 23,
+    "category": "missing_parameters",
+    "input": "launch application",
+    "expected_intent": "NEEDS_CLARIFICATION",
+    "expected_target": null,
+    "expected_parameters": {"missing_field": "target"}
+  },
+  {
+    "id": 24,
+    "category": "missing_parameters",
+    "input": "remember that",
+    "expected_intent": "NEEDS_CLARIFICATION",
+    "expected_target": null,
+    "expected_parameters": {"missing_field": "query"}
+  },
+  {
+    "id": 25,
+    "category": "unsupported_requests",
+    "input": "order a large pepperoni pizza",
+    "expected_intent": "UNKNOWN",
+    "expected_target": null,
+    "expected_parameters": {}
+  },
+  {
+    "id": 26,
+    "category": "unsupported_requests",
+    "input": "book a flight to New York",
+    "expected_intent": "UNKNOWN",
+    "expected_target": null,
+    "expected_parameters": {}
+  },
+  {
+    "id": 27,
+    "category": "edge_cases",
+    "input": "कैलकुलेटर खोलो",
+    "expected_intent": "OPEN_APPLICATION",
+    "expected_target": "calculator",
+    "expected_parameters": {}
+  },
+  {
+    "id": 28,
+    "category": "edge_cases",
+    "input": "गाना बजाओ",
+    "expected_intent": "PLAY_MUSIC",
+    "expected_target": null,
+    "expected_parameters": {"action": "recommendation"}
+  }
+]
