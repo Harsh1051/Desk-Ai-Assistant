@@ -1,5 +1,12 @@
 {
-  "timestamp": "2026-10-07 19:40:49",
+  "timestamp": "2026-10-07 20:53:14",
+  "test_run_parameters": {
+    "live": true,
+    "total_cases_evaluated": 28,
+    "start_offset": 0,
+    "limit": null,
+    "delay_sec": 2.5
+  },
   "baseline": {
     "router": "deterministic_baseline",
     "total_cases": 28,
@@ -8,7 +15,7 @@
     "valid_schema_rate": 100.0,
     "clarification_accuracy": 0.0,
     "unsupported_accuracy": 0.0,
-    "avg_latency_ms": 752.44,
+    "avg_latency_ms": 562.72,
     "results": [
       {
         "id": 1,
@@ -17,7 +24,7 @@
         "detected_intent": "OPEN_APPLICATION",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1.65
+        "latency_ms": 1.21
       },
       {
         "id": 2,
@@ -26,7 +33,7 @@
         "detected_intent": "OPEN_APPLICATION",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 0.31
+        "latency_ms": 0.19
       },
       {
         "id": 3,
@@ -35,7 +42,7 @@
         "detected_intent": "SYSTEM_VOLUME",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 0.05
+        "latency_ms": 0.03
       },
       {
         "id": 4,
@@ -44,7 +51,7 @@
         "detected_intent": "DATE_QUERY",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 4.35
+        "latency_ms": 2.99
       },
       {
         "id": 5,
@@ -53,7 +60,7 @@
         "detected_intent": "OPEN_APPLICATION",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 0.2
+        "latency_ms": 0.06
       },
       {
         "id": 6,
@@ -62,7 +69,7 @@
         "detected_intent": "OPEN_APPLICATION",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 0.08
+        "latency_ms": 0.04
       },
       {
         "id": 7,
@@ -71,7 +78,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": false,
         "param_match": true,
-        "latency_ms": 1696.67
+        "latency_ms": 1583.63
       },
       {
         "id": 8,
@@ -80,7 +87,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": false,
         "param_match": true,
-        "latency_ms": 1558.66
+        "latency_ms": 1428.11
       },
       {
         "id": 9,
@@ -89,7 +96,7 @@
         "detected_intent": "PLAY_MUSIC",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 3.47
+        "latency_ms": 2.18
       },
       {
         "id": 10,
@@ -98,7 +105,7 @@
         "detected_intent": "PLAY_MUSIC",
         "intent_match": true,
         "param_match": false,
-        "latency_ms": 0.22
+        "latency_ms": 0.1
       },
       {
         "id": 11,
@@ -107,7 +114,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": false,
         "param_match": true,
-        "latency_ms": 1506.8
+        "latency_ms": 1437.07
       },
       {
         "id": 12,
@@ -116,7 +123,7 @@
         "detected_intent": "MUSIC_TASTE",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 0.17
+        "latency_ms": 0.1
       },
       {
         "id": 13,
@@ -125,7 +132,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 441.85
+        "latency_ms": 292.52
       },
       {
         "id": 14,
@@ -134,7 +141,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 0.43
+        "latency_ms": 0.27
       },
       {
         "id": 15,
@@ -143,7 +150,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 0.14
+        "latency_ms": 0.09
       },
       {
         "id": 16,
@@ -152,7 +159,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 0.23
+        "latency_ms": 0.15
       },
       {
         "id": 17,
@@ -161,7 +168,7 @@
         "detected_intent": "OPEN_WEBSITE",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 0.09
+        "latency_ms": 0.06
       },
       {
         "id": 18,
@@ -170,7 +177,7 @@
         "detected_intent": "OPEN_WEBSITE",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 0.05
+        "latency_ms": 0.03
       },
       {
         "id": 19,
@@ -188,7 +195,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": false,
         "param_match": true,
-        "latency_ms": 5864.21
+        "latency_ms": 1824.85
       },
       {
         "id": 21,
@@ -197,7 +204,7 @@
         "detected_intent": "PLAY_MUSIC",
         "intent_match": false,
         "param_match": true,
-        "latency_ms": 0.24
+        "latency_ms": 0.14
       },
       {
         "id": 22,
@@ -206,7 +213,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": false,
         "param_match": true,
-        "latency_ms": 3750.82
+        "latency_ms": 1613.4
       },
       {
         "id": 23,
@@ -215,7 +222,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": false,
         "param_match": true,
-        "latency_ms": 1540.36
+        "latency_ms": 2551.42
       },
       {
         "id": 24,
@@ -224,7 +231,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": false,
         "param_match": true,
-        "latency_ms": 1560.07
+        "latency_ms": 2260.95
       },
       {
         "id": 25,
@@ -233,7 +240,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": false,
         "param_match": true,
-        "latency_ms": 1459.03
+        "latency_ms": 1338.85
       },
       {
         "id": 26,
@@ -242,7 +249,7 @@
         "detected_intent": "KNOWLEDGE_QUERY",
         "intent_match": false,
         "param_match": true,
-        "latency_ms": 1677.97
+        "latency_ms": 1417.33
       },
       {
         "id": 27,
@@ -251,7 +258,7 @@
         "detected_intent": "OPEN_APPLICATION",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 0.1
+        "latency_ms": 0.14
       },
       {
         "id": 28,
@@ -260,7 +267,7 @@
         "detected_intent": "PLAY_MUSIC",
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 0.1
+        "latency_ms": 0.17
       }
     ]
   },
@@ -268,264 +275,358 @@
     "router": "gemini_llm",
     "available": true,
     "total_cases": 28,
-    "intent_accuracy": 75.0,
-    "param_accuracy": 75.0,
-    "valid_schema_rate": 75.0,
-    "clarification_accuracy": 40.0,
-    "unsupported_accuracy": 50.0,
-    "avg_latency_ms": 3217.23,
+    "gemini_attempts": 28,
+    "gemini_successful_responses": 28,
+    "gemini_api_failures": 0,
+    "rate_limit_count": 0,
+    "timeout_count": 0,
+    "other_api_error_count": 0,
+    "fallback_count": 0,
+    "availability_rate": 100.0,
+    "valid_schema_rate": 100.0,
+    "intent_accuracy": 100.0,
+    "param_accuracy": 100.0,
+    "clarification_accuracy": 100.0,
+    "clarification_cases_evaluated": 5,
+    "unsupported_accuracy": 100.0,
+    "unsupported_cases_evaluated": 2,
+    "avg_latency_ms": 1771.68,
     "results": [
       {
         "id": 1,
         "input": "open notepad",
         "expected_intent": "OPEN_APPLICATION",
         "detected_intent": "OPEN_APPLICATION",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1700.77
+        "latency_ms": 1833.27,
+        "fallback_triggered": false
       },
       {
         "id": 2,
         "input": "open calculator",
         "expected_intent": "OPEN_APPLICATION",
-        "detected_intent": "FALLBACK_NULL",
-        "intent_match": false,
-        "param_match": false,
-        "latency_ms": 15130.47
+        "detected_intent": "OPEN_APPLICATION",
+        "status": "SUCCESS",
+        "schema_valid": true,
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1622.73,
+        "fallback_triggered": false
       },
       {
         "id": 3,
         "input": "volume up",
         "expected_intent": "SYSTEM_VOLUME",
         "detected_intent": "SYSTEM_VOLUME",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 2148.22
+        "latency_ms": 1391.44,
+        "fallback_triggered": false
       },
       {
         "id": 4,
         "input": "what is the date",
         "expected_intent": "DATE_QUERY",
         "detected_intent": "DATE_QUERY",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1637.8
+        "latency_ms": 1397.32,
+        "fallback_triggered": false
       },
       {
         "id": 5,
         "input": "Could you open Chrome for me?",
         "expected_intent": "OPEN_APPLICATION",
         "detected_intent": "OPEN_APPLICATION",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1619.27
+        "latency_ms": 1566.56,
+        "fallback_triggered": false
       },
       {
         "id": 6,
         "input": "Please launch command prompt terminal",
         "expected_intent": "OPEN_APPLICATION",
         "detected_intent": "OPEN_APPLICATION",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1453.72
+        "latency_ms": 1571.59,
+        "fallback_triggered": false
       },
       {
         "id": 7,
         "input": "turn down the sound a bit",
         "expected_intent": "SYSTEM_VOLUME",
         "detected_intent": "SYSTEM_VOLUME",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1855.11
+        "latency_ms": 2231.37,
+        "fallback_triggered": false
       },
       {
         "id": 8,
         "input": "can you lock my workstation screen?",
         "expected_intent": "SYSTEM_CONTROL",
-        "detected_intent": "FALLBACK_NULL",
-        "intent_match": false,
-        "param_match": false,
-        "latency_ms": 15313.61
+        "detected_intent": "SYSTEM_CONTROL",
+        "status": "SUCCESS",
+        "schema_valid": true,
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1282.91,
+        "fallback_triggered": false
       },
       {
         "id": 9,
         "input": "Play Believer by Imagine Dragons",
         "expected_intent": "PLAY_MUSIC",
         "detected_intent": "PLAY_MUSIC",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1551.51
+        "latency_ms": 1379.25,
+        "fallback_triggered": false
       },
       {
         "id": 10,
         "input": "play some relaxing music",
         "expected_intent": "PLAY_MUSIC",
         "detected_intent": "PLAY_MUSIC",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 2111.09
+        "latency_ms": 1590.22,
+        "fallback_triggered": false
       },
       {
         "id": 11,
         "input": "recommend a song for me",
         "expected_intent": "PLAY_MUSIC",
         "detected_intent": "PLAY_MUSIC",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1879.28
+        "latency_ms": 1243.94,
+        "fallback_triggered": false
       },
       {
         "id": 12,
         "input": "what is my music taste",
         "expected_intent": "MUSIC_TASTE",
         "detected_intent": "MUSIC_TASTE",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 3712.11
+        "latency_ms": 1641.93,
+        "fallback_triggered": false
       },
       {
         "id": 13,
         "input": "Who is Albert Einstein?",
         "expected_intent": "KNOWLEDGE_QUERY",
         "detected_intent": "KNOWLEDGE_QUERY",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1880.5
+        "latency_ms": 2162.41,
+        "fallback_triggered": false
       },
       {
         "id": 14,
         "input": "What is the capital of France?",
         "expected_intent": "KNOWLEDGE_QUERY",
         "detected_intent": "KNOWLEDGE_QUERY",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 2186.49
+        "latency_ms": 4767.28,
+        "fallback_triggered": false
       },
       {
         "id": 15,
         "input": "Why is the sky blue?",
         "expected_intent": "KNOWLEDGE_QUERY",
         "detected_intent": "KNOWLEDGE_QUERY",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1633.15
+        "latency_ms": 1361.35,
+        "fallback_triggered": false
       },
       {
         "id": 16,
         "input": "who invented the telephone",
         "expected_intent": "KNOWLEDGE_QUERY",
         "detected_intent": "KNOWLEDGE_QUERY",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1613.86
+        "latency_ms": 2480.94,
+        "fallback_triggered": false
       },
       {
         "id": 17,
         "input": "open youtube",
         "expected_intent": "OPEN_WEBSITE",
         "detected_intent": "OPEN_WEBSITE",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 2593.13
+        "latency_ms": 1608.18,
+        "fallback_triggered": false
       },
       {
         "id": 18,
         "input": "open github",
         "expected_intent": "OPEN_WEBSITE",
         "detected_intent": "OPEN_WEBSITE",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1320.5
+        "latency_ms": 1925.25,
+        "fallback_triggered": false
       },
       {
         "id": 19,
         "input": "open stackoverflow",
         "expected_intent": "OPEN_WEBSITE",
-        "detected_intent": "FALLBACK_NULL",
-        "intent_match": false,
-        "param_match": false,
-        "latency_ms": 850.41
+        "detected_intent": "OPEN_WEBSITE",
+        "status": "SUCCESS",
+        "schema_valid": true,
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1528.78,
+        "fallback_triggered": false
       },
       {
         "id": 20,
         "input": "Open that thing",
         "expected_intent": "NEEDS_CLARIFICATION",
-        "detected_intent": "FALLBACK_NULL",
-        "intent_match": false,
-        "param_match": false,
-        "latency_ms": 802.74
+        "detected_intent": "NEEDS_CLARIFICATION",
+        "status": "SUCCESS",
+        "schema_valid": true,
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1188.81,
+        "fallback_triggered": false
       },
       {
         "id": 21,
         "input": "Play that",
         "expected_intent": "NEEDS_CLARIFICATION",
-        "detected_intent": "FALLBACK_NULL",
-        "intent_match": false,
-        "param_match": false,
-        "latency_ms": 834.62
+        "detected_intent": "NEEDS_CLARIFICATION",
+        "status": "SUCCESS",
+        "schema_valid": true,
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1955.19,
+        "fallback_triggered": false
       },
       {
         "id": 22,
         "input": "Adjust volume",
         "expected_intent": "NEEDS_CLARIFICATION",
         "detected_intent": "NEEDS_CLARIFICATION",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 2081.48
+        "latency_ms": 2500.89,
+        "fallback_triggered": false
       },
       {
         "id": 23,
         "input": "launch application",
         "expected_intent": "NEEDS_CLARIFICATION",
-        "detected_intent": "FALLBACK_NULL",
-        "intent_match": false,
-        "param_match": false,
-        "latency_ms": 754.23
+        "detected_intent": "NEEDS_CLARIFICATION",
+        "status": "SUCCESS",
+        "schema_valid": true,
+        "intent_match": true,
+        "param_match": true,
+        "latency_ms": 1889.16,
+        "fallback_triggered": false
       },
       {
         "id": 24,
         "input": "remember that",
         "expected_intent": "NEEDS_CLARIFICATION",
         "detected_intent": "NEEDS_CLARIFICATION",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 2325.94
+        "latency_ms": 1467.31,
+        "fallback_triggered": false
       },
       {
         "id": 25,
         "input": "order a large pepperoni pizza",
         "expected_intent": "UNKNOWN",
-        "detected_intent": "FALLBACK_NULL",
-        "intent_match": false,
+        "detected_intent": "UNKNOWN",
+        "status": "SUCCESS",
+        "schema_valid": true,
+        "intent_match": true,
         "param_match": true,
-        "latency_ms": 15247.0
+        "latency_ms": 2141.0,
+        "fallback_triggered": false
       },
       {
         "id": 26,
         "input": "book a flight to New York",
         "expected_intent": "UNKNOWN",
         "detected_intent": "UNKNOWN",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1895.1
+        "latency_ms": 1213.82,
+        "fallback_triggered": false
       },
       {
         "id": 27,
         "input": "\u0915\u0948\u0932\u0915\u0941\u0932\u0947\u091f\u0930 \u0916\u094b\u0932\u094b",
         "expected_intent": "OPEN_APPLICATION",
         "detected_intent": "OPEN_APPLICATION",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 1891.66
+        "latency_ms": 1286.33,
+        "fallback_triggered": false
       },
       {
         "id": 28,
         "input": "\u0917\u093e\u0928\u093e \u092c\u091c\u093e\u0913",
         "expected_intent": "PLAY_MUSIC",
         "detected_intent": "PLAY_MUSIC",
+        "status": "SUCCESS",
+        "schema_valid": true,
         "intent_match": true,
         "param_match": true,
-        "latency_ms": 2058.62
+        "latency_ms": 1377.81,
+        "fallback_triggered": false
       }
     ]
   }
