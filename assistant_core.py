@@ -12,6 +12,9 @@ import psutil
 import pyttsx3
 import speech_recognition as sr
 
+from config.settings import SUPPORTED_APPLICATIONS, SUPPORTED_WEBSITES
+from services.gemini_router import gemini_router, GeminiIntent
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SONGS_DIR = os.path.join(BASE_DIR, "songs")
 
@@ -1608,17 +1611,261 @@ class AssistantCore:
             return f"{val}°F is equal to {res}°C."
         return None
 
-    def execute_command(self, query, persona="male", lang="en", skip_tts=False):
-        """Processes and executes text or voice commands with persona gender awareness and offline resilience."""
-        if not query:
-            return {"success": False, "response": "Empty query received."}
+    def _dispatch_intent(self, intent_obj, raw_query, persona="male", lang="en", is_female=False):
+        """Deterministically executes an action based on a validated GeminiIntent.
 
-        raw_query = query.strip()
+        Gemini is ONLY responsible for natural-language understanding.
+        This method decides whether and how an action is actually executed.
+        """
+        intent = intent_obj.intent
+        target = intent_obj.target
+        query = intent_obj.query
+        params = intent_obj.parameters or {}
+
+        # 1. Local Application Launch (100% Offline, validated allowlist)
+        if intent == "OPEN_APPLICATION":
+            if target and target in SUPPORTED_APPLICATIONS:
+                app_info = SUPPORTED_APPLICATIONS[target]
+                os.system(app_info["command"])
+                app_name = app_info["name"]
+                if is_female:
+                    response_text = f"Launching {app_name}." if lang != "hi" else f"{app_name} शुरू कर रही हूँ।"
+                else:
+                    response_text = f"Launching {app_name} for you, Sir." if lang != "hi" else f"आपके लिए {app_name} खोल रहा हूँ।"
+                return "app_launch", response_text, {"app": app_name}
+            return None
+
+        # 2. Web Navigation (Predefined allowlist)
+        elif intent == "OPEN_WEBSITE":
+            if target and target in SUPPORTED_WEBSITES:
+                site_info = SUPPORTED_WEBSITES[target]
+                webbrowser.open(site_info["url"])
+                site_name = site_info["name"]
+                if is_female:
+                    response_text = f"Opening {site_name} for you."
+                else:
+                    response_text = f"Opening {site_name} for you, Sir."
+                return "web", response_text, {"url": site_info["url"], "name": site_name}
+            return None
+
+        # 3. Dynamic Universal Audio & Music Streaming
+        elif intent == "PLAY_MUSIC":
+            action = params.get("action", "play")
+            song_query = (query or "").strip()
+            is_next_or_taste = (action in ("next", "recommendation") or not song_query)
+
+            music_data = None
+            if is_next_or_taste:
+                music_data = self.get_next_recommended_track()
+                if not music_data or not music_data.get("success"):
+                    music_data = self.search_and_stream_music("top trending music hits")
+            else:
+                music_data = self.search_and_stream_music(song_query)
+
+            if music_data and music_data.get("success"):
+                title = music_data.get("title", song_query)
+                if is_female:
+                    if 'hi' in lang or bool(re.search(r'[\u0900-\u097F]', raw_query)):
+                        response_text = f"ज़रूर सर! आपके पसंदीदा स्वाद के अनुसार '{title}' शुरू कर रही हूँ।" if is_next_or_taste else f"ज़रूर सर! '{title}' शुरू कर रही हूँ।"
+                    else:
+                        response_text = f"Playing '{title}' tailored to your taste, Sir." if is_next_or_taste else f"Right away, Sir. Playing '{title}' for you."
+                else:
+                    if 'hi' in lang or bool(re.search(r'[\u0900-\u097F]', raw_query)):
+                        response_text = f"ज़रूर सर! आपके स्वाद के अनुसार '{title}' बजा रहा हूँ।" if is_next_or_taste else f"ज़रूर सर! '{title}' शुरू कर रहा हूँ।"
+                    else:
+                        response_text = f"Streaming '{title}' based on your music taste, Sir." if is_next_or_taste else f"Sure, Sir. Starting playback of '{title}'."
+                return "music_stream", response_text, music_data
+            else:
+                res = self.play_song()
+                if res.get("success"):
+                    response_text = f"Playing local library track: {res.get('song')}"
+                    return "music_stream", response_text, res
+                else:
+                    response_text = f"Could not find a playable stream for '{song_query}'."
+                    return "music_stream", response_text, {"error": "Stream not found"}
+
+        # 4. Music Taste Inquiry
+        elif intent == "MUSIC_TASTE":
+            summary = self.memory_learner.get_music_taste_summary()
+            total = summary.get("total_listened", 0)
+            top_artists = ", ".join(summary.get("top_artists", [])) or "Diverse Artists"
+            top_genres = ", ".join(summary.get("top_genres", [])) or "Mixed Genres"
+            if total > 0:
+                if 'hi' in lang or bool(re.search(r'[\u0900-\u097F]', raw_query)):
+                    response_text = f"सर, आपके संगीत स्वाद के अनुसार आपने {total} गाने सुने हैं। आपके पसंदीदा कलाकार {top_artists} हैं और सबसे ज्यादा पसंद की जाने वाली शैलियाँ {top_genres} हैं।"
+                else:
+                    response_text = f"Sir, based on your listening matrix, you have enjoyed {total} tracks. Your top artists are {top_artists}, and your favorite styles are {top_genres}."
+            else:
+                response_text = "Sir, I am still learning your music preferences. Stream a few tracks and I will curate your personalized taste matrix."
+            return "music_taste", response_text, {"taste": summary}
+
+        # 5. Master Volume Control (100% Offline)
+        elif intent == "SYSTEM_VOLUME":
+            action = params.get("action", "up")
+            if action in ("up", "down", "mute"):
+                self.adjust_system_volume(action)
+                if action == "up":
+                    response_text = "Master volume increased."
+                elif action == "down":
+                    response_text = "Master volume decreased."
+                else:
+                    response_text = "Master volume mute toggled."
+                return "system_volume", response_text, {"action": f"volume_{action}"}
+            return None
+
+        # 6. System Diagnostics / Telemetry
+        elif intent == "SYSTEM_DIAGNOSTICS":
+            stats = self.get_system_telemetry()
+            response_text = f"System operational. CPU at {stats['cpu_percent']}%, RAM usage at {stats['ram_percent']}%. All sub-systems online."
+            return "system", response_text, stats
+
+        # 7. Workstation Lock (100% Offline)
+        elif intent == "SYSTEM_CONTROL":
+            action = params.get("action", "lock")
+            if action == "lock":
+                try:
+                    import ctypes
+                    ctypes.windll.user32.LockWorkStation()
+                    response_text = "Workstation locked successfully."
+                except Exception as e:
+                    response_text = f"Could not lock workstation: {e}"
+                return "system_control", response_text, {"action": "lock"}
+            return None
+
+        # 8. Screenshot Capture (100% Offline)
+        elif intent == "TAKE_SCREENSHOT":
+            snap = self.capture_screenshot()
+            if snap.get("success"):
+                response_text = "Screenshot captured and stored in system visual archive, Sir." if not is_female else "Screenshot captured and stored in visual archive."
+            else:
+                response_text = f"Could not capture screenshot: {snap.get('error')}"
+            return "screenshot", response_text, snap
+
+        # 9. Time Query
+        elif intent == "TIME_QUERY":
+            fmt = params.get("format", "12h")
+            if fmt == "24h":
+                time_val = datetime.datetime.now().strftime("%H:%M:%S")
+                response_text = f"Sir, the current time is {time_val} (24-hour format)."
+            else:
+                time_val = datetime.datetime.now().strftime("%I:%M:%S %p")
+                response_text = f"Sir, the current time is {time_val}."
+            return "time", response_text, {"time": time_val}
+
+        # 10. Date Query
+        elif intent == "DATE_QUERY":
+            date_now = datetime.datetime.now().strftime("%A, %B %d, %Y")
+            response_text = f"Today is {date_now}."
+            return "date", response_text, {"date": date_now}
+
+        # 11. Unit Conversions (100% Offline)
+        elif intent == "CONVERT_UNITS":
+            conv_ans = self.convert_units(query or raw_query)
+            if conv_ans:
+                return "calculation", conv_ans, {"result": conv_ans}
+            return None
+
+        # 12. Universal AI Knowledge Resolution (Wikipedia / DuckDuckGo / Knowledge Graph)
+        elif intent == "KNOWLEDGE_QUERY":
+            target_q = (query or raw_query).strip()
+            k_res = self.get_ai_knowledge(target_q)
+            if k_res:
+                return "knowledge", k_res["response"], {
+                    "topic": k_res.get("topic", target_q),
+                    "summary": k_res.get("response"),
+                    "source": k_res.get("source", "Direct Knowledge Engine")
+                }
+            else:
+                has_hindi = bool(re.search(r'[\u0900-\u097F]', raw_query))
+                if has_hindi:
+                    response_text = f"माफ़ कीजिए सर, मुझे '{target_q}' के बारे में सीधी जानकारी नहीं मिली। आप मुझसे किसी भी व्यक्ति, स्थान, विज्ञान या गणित के बारे में पूछ सकते हैं।"
+                else:
+                    response_text = f"I could not locate an immediate encyclopedic entry for '{target_q}'. You can ask me about any person, place, science, math, technology, or company."
+                return "knowledge", response_text, {"query": target_q}
+
+        # 13. Persistent Neural Memory Operations
+        elif intent == "MEMORY_OPERATION":
+            action = params.get("action", "inspect")
+            if action == "teach":
+                teach_res = self.memory_learner.teach_fact(query or raw_query)
+                if teach_res and teach_res.get("success"):
+                    resp = teach_res.get("hi") if (lang == "hi" or bool(re.search(r'[\u0900-\u097F]', raw_query))) else teach_res.get("en")
+                    return "learning", resp, {"type": "neural_learned", "stats": self.memory_learner.get_memory_stats()}
+            elif action == "forget":
+                forget_res = self.memory_learner.forget_fact(query or raw_query)
+                if forget_res and forget_res.get("success"):
+                    resp = forget_res.get("hi") if (lang == "hi" or bool(re.search(r'[\u0900-\u097F]', raw_query))) else forget_res.get("en")
+                    return "memory_purge", resp, {"status": "purged"}
+            else:
+                stats = self.memory_learner.get_memory_stats()
+                if 'hi' in lang or bool(re.search(r'[\u0900-\u097F]', raw_query)):
+                    response_text = f"सर, मेरे पास {stats['total_learned']} सीखे गए विषय हैं, {stats['user_taught']} व्यक्तिगत तथ्य हैं, और मेमोरी से {stats['hits']} बार जानकारी दी गई है।"
+                else:
+                    response_text = f"Sir, my neural memory contains {stats['total_learned']} autonomous topics, {stats['user_taught']} user-taught facts, and has served {stats['hits']} instant knowledge retrievals."
+                return "memory_status", response_text, {"memory_stats": stats}
+            return None
+
+        # 14. Conversational Responses (Persona Aware: Jarvis vs Friday)
+        elif intent == "GENERAL_CONVERSATION":
+            ctype = params.get("type", "greeting")
+            if ctype == "greeting":
+                if 'hi' in lang or bool(re.search(r'[\u0900-\u097F]', raw_query)):
+                    response_text = "नमस्ते सर! मैं फ्राइडे हूँ, आपकी स्मार्ट AI असिस्टेंट। बताइए मैं आपकी क्या सहायता कर सकती हूँ?" if is_female else "नमस्ते सर! मैं जार्विस हूँ, आपका स्मार्ट AI असिस्टेंट। बताइए मैं आपकी क्या सहायता कर सकता हूँ?"
+                else:
+                    greeting = self.get_greeting()
+                    bot_name = "Friday" if is_female else "Jarvis"
+                    response_text = f"{greeting} I am {bot_name}, your desktop AI Assistant. How may I help you today?"
+                return "general", response_text, {}
+            elif ctype == "identity":
+                if 'hi' in lang or bool(re.search(r'[\u0900-\u097F]', raw_query)):
+                    response_text = "मैं फ्राइडे हूँ, आपकी स्मार्ट डेस्कटॉप AI असिस्टेंट।" if is_female else "मैं जार्विस हूँ, आपका स्मार्ट डेस्कटॉप AI असिस्टेंट।"
+                else:
+                    bot_name = "Friday" if is_female else "Jarvis"
+                    response_text = f"I am {bot_name}, your desktop AI Assistant, designed to answer your questions, control your desktop, automate tasks, retrieve knowledge, and monitor system performance."
+                return "general", response_text, {}
+            elif ctype == "status":
+                if 'hi' in lang or bool(re.search(r'[\u0900-\u097F]', raw_query)):
+                    response_text = "मैं बिल्कुल ठीक हूँ सर! All systems functioning at peak efficiency." if is_female else "All systems functioning at peak efficiency, Sir! सब कुछ उत्तम रूप से कार्यरत है।"
+                else:
+                    response_text = "All systems functioning at peak efficiency, Sir!"
+                return "general", response_text, {}
+            elif ctype == "thanks":
+                if 'hi' in lang or bool(re.search(r'[\u0900-\u097F]', raw_query)):
+                    response_text = "आपका बहुत-बहुत स्वागत है, सर! क्या मैं आपकी कोई और सहायता कर सकती हूँ?" if is_female else "आपका बहुत-बहुत स्वागत है, सर! क्या आपकी कोई और सहायता करूँ?"
+                else:
+                    response_text = "You are welcome, Sir! Do you have another query?"
+                return "general", response_text, {}
+            elif ctype == "affirmation":
+                response_text = "I am listening. Please state your question or command."
+                return "general", response_text, {}
+            elif ctype == "stop":
+                response_text = "Shutting down active voice listening. UI remains active."
+                return "general", response_text, {}
+            return None
+
+        # 15. Clarification Request (Missing or ambiguous information)
+        elif intent == "NEEDS_CLARIFICATION":
+            missing_field = params.get("missing_field", "")
+            reason = params.get("reason", "")
+            if missing_field == "target":
+                response_text = "Which application or website would you like me to open, Sir?" if not is_female else "Which application or website would you like me to open?"
+            elif missing_field == "query":
+                response_text = "Which song, artist, or topic would you like me to play, Sir?" if not is_female else "Which song, artist, or topic would you like me to play?"
+            elif missing_field == "action":
+                response_text = "Would you like me to turn the volume up, down, or mute it, Sir?" if not is_female else "Would you like me to turn the volume up, down, or mute it?"
+            else:
+                response_text = f"Could you please specify more details? {reason}".strip()
+            return "clarification", response_text, {"needs_clarification": True, "missing_field": missing_field, "reason": reason}
+
+        # Fall through to deterministic router
+        return None
+
+    def _execute_deterministic_command(self, raw_query, persona="male", lang="en", is_female=False):
+        """Original deterministic regex and keyword command execution router."""
         q = raw_query.lower()
         response_text = ""
         action_type = "general"
         extra_data = {}
-        is_female = (persona == "female")
 
         # 0. User Teaching & Neural Learning Engine
         teach_res = self.memory_learner.teach_fact(raw_query)
@@ -1988,6 +2235,54 @@ class AssistantCore:
                 else:
                     response_text = f"I could not locate an immediate encyclopedic entry for '{raw_query}'. You can ask me about any person, place, science, math, technology, or company."
                 extra_data = {"query": raw_query}
+
+        return action_type, response_text, extra_data
+
+    def execute_command(self, query, persona="male", lang="en", skip_tts=False):
+        """Processes and executes text or voice commands with natural-language understanding and deterministic fallback."""
+        if not query:
+            return {"success": False, "response": "Empty query received."}
+
+        raw_query = query.strip()
+        is_female = (persona == "female")
+        action_type = "general"
+        response_text = ""
+        extra_data = {}
+        router_source = "deterministic"
+
+        # -------------------------------------------------------------
+        # 1. Gemini Natural-Language Intent Router
+        # -------------------------------------------------------------
+        gemini_handled = False
+        if gemini_router.is_available():
+            try:
+                g_intent = gemini_router.route(raw_query)
+                if g_intent and g_intent.intent != "UNKNOWN":
+                    dispatch_res = self._dispatch_intent(
+                        g_intent, raw_query, persona=persona, lang=lang, is_female=is_female
+                    )
+                    if dispatch_res is not None:
+                        action_type, response_text, extra_data = dispatch_res
+                        extra_data = dict(extra_data)
+                        extra_data["gemini_intent"] = g_intent.intent
+                        router_source = "gemini"
+                        gemini_handled = True
+            except Exception as e:
+                import logging
+                logging.getLogger("assistant_core").warning("Gemini router dispatch failed: %s", e)
+                gemini_handled = False
+
+        # -------------------------------------------------------------
+        # 2. Existing Deterministic Intent System (Fallback)
+        # -------------------------------------------------------------
+        if not gemini_handled:
+            action_type, response_text, extra_data = self._execute_deterministic_command(
+                raw_query, persona=persona, lang=lang, is_female=is_female
+            )
+            extra_data = dict(extra_data)
+            router_source = "deterministic_fallback" if gemini_router.is_available() else "deterministic"
+
+        extra_data["router"] = router_source
 
         # System Speech Feedback via SAPI5 TTS (only if not skipped by web caller)
         if not skip_tts and self.voice_enabled:
