@@ -3,6 +3,8 @@ import sys
 from urllib.parse import urlparse
 from flask import Flask, render_template, request, jsonify, send_from_directory, Response, send_file
 from assistant_core import assistant_instance, SONGS_DIR, NEURAL_VOICES, is_online
+from services.gemini_router import gemini_router
+from config.settings import update_gemini_model, GEMINI_MODEL
 
 app = Flask(__name__, static_folder="static", template_folder="templates")
 
@@ -48,6 +50,33 @@ def network_status():
             "offline_system_control": True,
             "offline_math_knowledge": True
         }
+    })
+
+
+@app.route("/api/model", methods=["GET", "POST"])
+def manage_model():
+    """Returns active model details or dynamically switches the active LLM."""
+    if request.method == "POST":
+        data = request.get_json(force=True, silent=True) or {}
+        new_model = data.get("model", "").strip()
+        if not new_model:
+            return jsonify({"success": False, "error": "Model name is required."}), 400
+
+        # Update in gemini_router and in settings / .env
+        gemini_router.set_model(new_model)
+        update_gemini_model(new_model)
+
+        return jsonify({
+            "success": True,
+            "current_model": gemini_router.get_model(),
+            "message": f"AI language model successfully switched to {gemini_router.get_model()}"
+        })
+
+    return jsonify({
+        "success": True,
+        "current_model": gemini_router.get_model(),
+        "models": gemini_router.list_available_models(),
+        "is_available": gemini_router.is_available()
     })
 
 

@@ -269,10 +269,10 @@
 
                     <!-- Mode / Subtitle Badge -->
                     <div class="neural-state-banner">
-                        <span id="neural-state">JARVIS NEURAL CORE â€¢ READY</span>
+                        <span id="neural-state">JARVIS NEURAL CORE • READY</span>
                         <button id="stop-speaking-btn" class="hud-stop-btn" style="display: none;"
                             title="Stop / Interrupt Speech (Press Esc or Click)">
-                            <i class="fa-solid fa-circle-stop"></i> STOP SPEAKING (à¤°à¥à¤•à¥‡à¤‚)
+                            <i class="fa-solid fa-circle-stop"></i> STOP SPEAKING (रुकें)
                         </button>
                     </div>
 
@@ -299,7 +299,8 @@
                             <div class="music-info">
                                 <div class="track-title-row">
                                     <span class="track-title" id="current-track-name">NO TRACK PLAYING</span>
-                                    <span class="track-source-badge" id="current-track-badge" style="display:none;"></span>
+                                    <span class="track-source-badge" id="current-track-badge"
+                                        style="display:none;"></span>
                                 </div>
                                 <span class="track-source" id="current-track-source">Jarvis Universal Music Deck</span>
                             </div>
@@ -432,7 +433,8 @@
                 <span class="footer-text">JARVIS OS v2.0 • PORTFOLIO DEMO • PROTOCOL SECURE</span>
             </div>
             <div class="footer-center">
-                <span class="footer-pill" id="footer-source-pill"><i class="fa-solid fa-compact-disc"></i> ATTRIBUTION: PUBLIC AUDIO FEEDS</span>
+                <span class="footer-pill" id="footer-source-pill"><i class="fa-solid fa-compact-disc"></i> ATTRIBUTION:
+                    PUBLIC AUDIO FEEDS</span>
                 <span class="footer-pill"><i class="fa-solid fa-bolt"></i> STREAM PROXY ONLINE</span>
                 <span class="footer-pill"><i class="fa-solid fa-brain"></i> NEURAL TASTE ACTIVE</span>
                 <span class="footer-pill"><i class="fa-solid fa-infinity"></i> AUTOPLAY READY</span>
@@ -515,8 +517,12 @@
                 <div class="help-category help-portfolio-disclaimer" style="grid-column: 1 / -1;">
                     <h4><i class="fa-solid fa-shield-halved"></i> PORTFOLIO DEMONSTRATION & ATTRIBUTION</h4>
                     <p class="portfolio-disclaimer-text">
-                        <strong>JARVIS Desk AI</strong> is an open-source engineering portfolio project demonstrating real-time voice synthesis, multi-threaded audio streaming, 3D visual computing, and neural taste prediction.
-                        Music content is retrieved via public third-party endpoints (JioSaavn, SoundCloud, YouTube) for technical demonstration purposes only. All copyrights, trademarks, and intellectual property belong to their respective artists and platform owners.
+                        <strong>JARVIS Desk AI</strong> is an open-source engineering portfolio project demonstrating
+                        real-time voice synthesis, multi-threaded audio streaming, 3D visual computing, and neural taste
+                        prediction.
+                        Music content is retrieved via public third-party endpoints (JioSaavn, SoundCloud, YouTube) for
+                        technical demonstration purposes only. All copyrights, trademarks, and intellectual property
+                        belong to their respective artists and platform owners.
                     </p>
                 </div>
             </div>
@@ -528,32 +534,47 @@
         <div class="modal-backdrop"></div>
         <div class="modal-box voice-settings-box">
             <div class="modal-header">
-                <h3><i class="fa-solid fa-microphone-lines"></i> NEURAL VOICE & LANGUAGE MATRIX</h3>
+                <h3><i class="fa-solid fa-sliders"></i> AI MODEL, VOICE & LANGUAGE MATRIX</h3>
                 <button class="modal-close" id="voice-modal-close-btn">&times;</button>
             </div>
             <div class="modal-body">
+                <!-- AI Language Model (LLM Selector) -->
+                <div class="form-group">
+                    <label><i class="fa-solid fa-brain"></i> AI LANGUAGE MODEL (LLM):</label>
+                    <select id="llm-model-dropdown" class="hud-select">
+                        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (Fast & Efficient)</option>
+                        <option value="gemini-3.8-flash">Gemini 3.8 Flash (High Intelligence & Natural Speech)</option>
+                        <option value="gemini-3.7-flash">Gemini 3.7 Flash</option>
+                        <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+                        <option value="gemini-flash-latest">Gemini Flash Latest</option>
+                    </select>
+                    <small id="llm-model-hint" style="color: #00f0ff; font-size: 0.8rem; margin-top: 4px; display: block; opacity: 0.85;">
+                        <i class="fa-solid fa-circle-info"></i> Active Gemini model for intent understanding and human conversation
+                    </small>
+                </div>
+
                 <!-- Language Selector -->
                 <div class="form-group">
-                    <label><i class="fa-solid fa-language"></i> PRIMARY LANGUAGE (à¤­à¤¾à¤·à¤¾):</label>
+                    <label><i class="fa-solid fa-language"></i> PRIMARY LANGUAGE (भाषा):</label>
                     <div class="voice-toggle-group">
                         <button type="button" class="voice-opt-btn active" id="lang-en-btn" data-lang="en">
                             <i class="fa-solid fa-earth-americas"></i> English (Default)
                         </button>
                         <button type="button" class="voice-opt-btn" id="lang-hi-btn" data-lang="hi">
-                            <i class="fa-solid fa-om"></i> Hindi (à¤¹à¤¿à¤‚à¤¦à¥€)
+                            <i class="fa-solid fa-om"></i> Hindi (हिंदी)
                         </button>
                     </div>
                 </div>
 
                 <!-- Gender / Persona Selector -->
                 <div class="form-group">
-                    <label><i class="fa-solid fa-user-astronaut"></i> ASSISTANT PERSONA (à¤²à¤¿à¤‚à¤— / à¤®à¥‰à¤¡à¤²):</label>
+                    <label><i class="fa-solid fa-user-astronaut"></i> ASSISTANT PERSONA (लिंग / मॉडल):</label>
                     <div class="voice-toggle-group">
                         <button type="button" class="voice-opt-btn active" id="gender-male-btn" data-gender="male">
-                            <i class="fa-solid fa-mars"></i> JARVIS (Male / à¤ªà¥à¤°à¥à¤·)
+                            <i class="fa-solid fa-mars"></i> JARVIS (Male / पुरुष)
                         </button>
                         <button type="button" class="voice-opt-btn" id="gender-female-btn" data-gender="female">
-                            <i class="fa-solid fa-venus"></i> FRIDAY (Female / à¤®à¤¹à¤¿à¤²à¤¾)
+                            <i class="fa-solid fa-venus"></i> FRIDAY (Female / महिला)
                         </button>
                     </div>
                 </div>
@@ -570,7 +591,7 @@
                 <div class="sliders-grid">
                     <div class="slider-group">
                         <div class="slider-header">
-                            <span><i class="fa-solid fa-gauge-high"></i> SPEECH SPEED (à¤—à¤¤à¤¿):</span>
+                            <span><i class="fa-solid fa-gauge-high"></i> SPEECH SPEED (गति):</span>
                             <span id="rate-val-label">1.15x</span>
                         </div>
                         <input type="range" id="voice-rate-slider" min="0.80" max="1.50" step="0.05" value="1.15">
@@ -578,7 +599,7 @@
 
                     <div class="slider-group">
                         <div class="slider-header">
-                            <span><i class="fa-solid fa-music"></i> VOICE PITCH (à¤Ÿà¥‹à¤¨):</span>
+                            <span><i class="fa-solid fa-music"></i> VOICE PITCH (टोन):</span>
                             <span id="pitch-val-label">1.00x</span>
                         </div>
                         <input type="range" id="voice-pitch-slider" min="0.7" max="1.3" step="0.05" value="1.0">
@@ -588,7 +609,7 @@
                 <!-- Test Voice & Save Bar -->
                 <div class="voice-test-bar">
                     <button type="button" class="hud-btn hud-btn-primary" id="test-voice-btn">
-                        <i class="fa-solid fa-play"></i> TEST VOICE (à¤†à¤µà¤¾à¤œ à¤¸à¥à¤¨à¥‡à¤‚)
+                        <i class="fa-solid fa-play"></i> TEST VOICE (आवाज सुनें)
                     </button>
                     <button type="button" class="hud-btn hud-btn-outline" id="save-voice-btn">
                         <i class="fa-solid fa-check"></i> APPLY MATRIX
@@ -596,6 +617,7 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 
     <!-- MUSIC TASTE & RECOMMENDATION MATRIX MODAL -->
@@ -765,8 +787,7 @@
                 </div>
 
                 <div class="mm-deck-right">
-                    <button id="mm-autoplay-btn" class="mm-ctrl-btn mm-text-btn"
-                        title="Toggle Continuous Autoplay">
+                    <button id="mm-autoplay-btn" class="mm-ctrl-btn mm-text-btn" title="Toggle Continuous Autoplay">
                         <i class="fa-solid fa-infinity"></i> AUTOPLAY
                     </button>
                     <button id="mm-taste-trigger-btn" class="mm-ctrl-btn mm-text-btn" title="Open Taste Matrix">

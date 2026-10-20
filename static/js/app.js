@@ -454,7 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updatePersonaLabel() {
         if (!voicePersonaLabel) return;
         const personaName = voiceSettings.gender === 'male' ? 'JARVIS' : 'FRIDAY';
-        const langName = voiceSettings.lang === 'hi' ? 'à¤¹à¤¿à¤‚à¤¦à¥€' : 'EN';
+        const langName = voiceSettings.lang === 'hi' ? 'हिंदी' : 'EN';
         voicePersonaLabel.textContent = `${personaName} (${langName})`;
     }
 
@@ -472,6 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.warn('Could not fetch server voices list:', e);
         }
     }
+    updatePersonaLabel();
     loadServerVoices();
 
     function initVoices() {
@@ -649,7 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setSystemState('SPEAKING', `${voiceSettings.gender === 'male' ? 'JARVIS' : 'FRIDAY'} SPEAKING...`);
 
         // Split text into distinct sentences (periods, question marks, exclamation marks, hindi purna viram)
-        const rawChunks = cleanText.match(/[^.!?à¥¤\n]+[.!?à¥¤\n]*/g) || [cleanText];
+        const rawChunks = cleanText.match(/[^.!?।\n]+[.!?।\n]*/g) || [cleanText];
         const chunks = rawChunks.map(c => c.trim()).filter(c => c.length > 0);
 
         if (chunks.length === 0) {
@@ -2121,7 +2122,9 @@ document.addEventListener('DOMContentLoaded', () => {
         langEnBtn.addEventListener('click', () => {
             voiceSettings.lang = 'en';
             voiceSettings.selectedVoiceURI = '';
+            localStorage.setItem('jarvis_voice_lang', 'en');
             syncVoiceUI();
+            updatePersonaLabel();
         });
     }
 
@@ -2129,7 +2132,9 @@ document.addEventListener('DOMContentLoaded', () => {
         langHiBtn.addEventListener('click', () => {
             voiceSettings.lang = 'hi';
             voiceSettings.selectedVoiceURI = '';
+            localStorage.setItem('jarvis_voice_lang', 'hi');
             syncVoiceUI();
+            updatePersonaLabel();
         });
     }
 
@@ -2137,7 +2142,9 @@ document.addEventListener('DOMContentLoaded', () => {
         genderMaleBtn.addEventListener('click', () => {
             voiceSettings.gender = 'male';
             voiceSettings.selectedVoiceURI = '';
+            localStorage.setItem('jarvis_voice_gender', 'male');
             syncVoiceUI();
+            updatePersonaLabel();
         });
     }
 
@@ -2145,7 +2152,9 @@ document.addEventListener('DOMContentLoaded', () => {
         genderFemaleBtn.addEventListener('click', () => {
             voiceSettings.gender = 'female';
             voiceSettings.selectedVoiceURI = '';
+            localStorage.setItem('jarvis_voice_gender', 'female');
             syncVoiceUI();
+            updatePersonaLabel();
         });
     }
 
@@ -2169,13 +2178,55 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+        // LLM Model Dropdown Controller
+    const llmModelDropdown = document.getElementById('llm-model-dropdown');
+    async function loadLLMModel() {
+        try {
+            const res = await fetch('/api/model');
+            if (res.ok) {
+                const data = await res.json();
+                if (llmModelDropdown && data.models) {
+                    llmModelDropdown.innerHTML = '';
+                    data.models.forEach(m => {
+                        const opt = document.createElement('option');
+                        opt.value = m.id;
+                        opt.textContent = m.name;
+                        if (m.id === data.current_model) opt.selected = true;
+                        llmModelDropdown.appendChild(opt);
+                    });
+                    if (data.current_model) {
+                        llmModelDropdown.value = data.current_model;
+                    }
+                }
+            }
+        } catch (e) {
+            console.warn('Could not load LLM models:', e);
+        }
+    }
+    loadLLMModel();
+
+    if (llmModelDropdown) {
+        llmModelDropdown.addEventListener('change', () => {
+            const selectedModel = llmModelDropdown.value;
+            if (selectedModel) {
+                fetch('/api/model', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ model: selectedModel })
+                }).then(r => r.json()).then(data => {
+                    console.log('AI language model switched to:', data.current_model || selectedModel);
+                }).catch(e => console.warn('Model change error:', e));
+            }
+        });
+    }
+
     if (testVoiceBtn) {
         testVoiceBtn.addEventListener('click', () => {
             let testText = "";
             if (voiceSettings.lang === 'hi') {
                 testText = voiceSettings.gender === 'male'
-                    ? "à¤¨à¤®à¤¸à¥à¤¤à¥‡ à¤¸à¤°, à¤®à¥ˆà¤‚ à¤œà¤¾à¤°à¥à¤µà¤¿à¤¸ à¤¹à¥‚à¤à¥¤ à¤¹à¤¿à¤‚à¤¦à¥€ à¤”à¤° à¤…à¤‚à¤—à¥à¤°à¥‡à¤œà¤¼à¥€ à¤µà¥‰à¤¯à¤¸ à¤®à¥‰à¤¡à¤² à¤¸à¤•à¥à¤°à¤¿à¤¯ à¤¹à¥ˆà¥¤"
-                    : "à¤¨à¤®à¤¸à¥à¤¤à¥‡! à¤®à¥ˆà¤‚ à¤«à¥à¤°à¤¾à¤‡à¤¡à¥‡ à¤¹à¥‚à¤à¥¤ à¤®à¥ˆà¤‚ à¤†à¤ªà¤•à¥€ à¤¸à¤¹à¤¾à¤¯à¤¤à¤¾ à¤•à¥‡ à¤²à¤¿à¤ à¤ªà¥‚à¤°à¥€ à¤¤à¤°à¤¹ à¤¤à¥ˆà¤¯à¤¾à¤° à¤¹à¥‚à¤à¥¤";
+                    ? "नमस्ते सर, मैं जार्विस हूँ। हिंदी और अंग्रेज़ी वॉइस मॉडल सक्रिय है।"
+                    : "नमस्ते! मैं फ्राइडे हूँ। मैं आपकी सहायता के लिए पूरी तरह तैयार हूँ।";
             } else {
                 testText = voiceSettings.gender === 'male'
                     ? "Greetings, Sir. Jarvis neural voice matrix is online and fully operational."
@@ -2185,7 +2236,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    if (saveVoiceBtn) {
+        if (saveVoiceBtn) {
         saveVoiceBtn.addEventListener('click', () => {
             localStorage.setItem('jarvis_voice_lang', voiceSettings.lang);
             localStorage.setItem('jarvis_voice_gender', voiceSettings.gender);
@@ -2193,12 +2244,20 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('jarvis_voice_pitch', voiceSettings.pitch);
             localStorage.setItem('jarvis_voice_uri', voiceSettings.selectedVoiceURI);
 
+            if (llmModelDropdown && llmModelDropdown.value) {
+                fetch('/api/model', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ model: llmModelDropdown.value })
+                }).catch(e => console.warn('Error saving LLM model:', e));
+            }
+
             updatePersonaLabel();
             voiceSettingsModal.classList.remove('active');
 
             const confirmMsg = voiceSettings.lang === 'hi'
-                ? "à¤µà¥‰à¤¯à¤¸ à¤¸à¥‡à¤Ÿà¤¿à¤‚à¤—à¥à¤¸ à¤¸à¤«à¤²à¤¤à¤¾à¤ªà¥‚à¤°à¥à¤µà¤• à¤¸à¥‡à¤µ à¤¹à¥‹ à¤—à¤ˆ à¤¹à¥ˆà¤‚à¥¤"
-                : "Voice matrix settings saved successfully.";
+                ? "वॉइस एवं एआई मॉडल सेटिंग्स सफलतापूर्वक सेव हो गई हैं।"
+                : "Voice and AI language model settings saved successfully.";
             speakText(confirmMsg);
         });
     }
