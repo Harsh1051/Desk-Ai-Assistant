@@ -1765,9 +1765,20 @@ class AssistantCore:
                 return "calculation", conv_ans, {"result": conv_ans}
             return None
 
-        # 12. Universal AI Knowledge Resolution (Wikipedia / DuckDuckGo / Knowledge Graph)
+        # 12. Universal AI Knowledge Resolution (Gemini AI -> Wikipedia / DuckDuckGo fallback)
         elif intent == "KNOWLEDGE_QUERY":
             target_q = (query or raw_query).strip()
+            # 1. Attempt natural human-like Gemini explanation first
+            if gemini_router.is_available():
+                ai_expl = gemini_router.generate_knowledge_response(target_q, persona=persona, lang=lang)
+                if ai_expl:
+                    return "knowledge", ai_expl, {
+                        "topic": target_q,
+                        "summary": ai_expl,
+                        "source": f"Gemini AI ({gemini_router.get_model()})"
+                    }
+
+            # 2. Encyclopedic Fallback (Wikipedia / DuckDuckGo)
             k_res = self.get_ai_knowledge(target_q)
             if k_res:
                 return "knowledge", k_res["response"], {
@@ -1805,8 +1816,14 @@ class AssistantCore:
                 return "memory_status", response_text, {"memory_stats": stats}
             return None
 
-        # 14. Conversational Responses (Persona Aware: Jarvis vs Friday)
+        # 14. Conversational Responses (Persona Aware: Jarvis vs Friday, Natural Speaking)
         elif intent == "GENERAL_CONVERSATION":
+            # 1. Attempt natural human-like Gemini conversational generation first
+            if gemini_router.is_available():
+                natural_speech = gemini_router.generate_natural_response(raw_query, persona=persona, lang=lang)
+                if natural_speech:
+                    return "general", natural_speech, {"source": f"Gemini AI ({gemini_router.get_model()})"}
+
             ctype = params.get("type", "greeting")
             if ctype == "greeting":
                 if 'hi' in lang or bool(re.search(r'[\u0900-\u097F]', raw_query)):
@@ -2216,8 +2233,14 @@ class AssistantCore:
         elif q.strip() in ['stop', 'quit', 'exit', 'bye', 'goodbye', 'अलविदा', 'बंद करो']:
             response_text = "Shutting down active voice listening. UI remains active."
 
-        # 7. Universal AI Knowledge Resolution for Any Question / Topic
+        # 7. Universal AI Knowledge & Natural Conversational Resolution for Any Question / Topic
         else:
+            # 1. Attempt natural conversational response first if online & configured
+            if gemini_router.is_available():
+                natural_ans = gemini_router.generate_natural_response(raw_query, persona=persona, lang=lang)
+                if natural_ans:
+                    return "general", natural_ans, {"source": f"Gemini AI ({gemini_router.get_model()})"}
+
             action_type = "knowledge"
             k_res = self.get_ai_knowledge(raw_query)
             if k_res:

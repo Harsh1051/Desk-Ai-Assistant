@@ -39,6 +39,40 @@ try:
 except ValueError:
     GEMINI_TIMEOUT = 15.0
 
+
+def update_gemini_model(model_name: str) -> bool:
+    """Updates the active Gemini language model in memory and persists to .env file."""
+    global GEMINI_MODEL
+    if not model_name or not isinstance(model_name, str):
+        return False
+    clean_name = model_name.strip()
+    if clean_name.startswith("models/"):
+        clean_name = clean_name[len("models/"):]
+    GEMINI_MODEL = clean_name
+    os.environ["GEMINI_MODEL"] = clean_name
+
+    env_path = BASE_DIR / ".env"
+    if env_path.is_file():
+        try:
+            with open(env_path, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+            model_set = False
+            new_lines = []
+            for line in lines:
+                if line.strip().startswith("GEMINI_MODEL="):
+                    new_lines.append(f"GEMINI_MODEL={clean_name}\n")
+                    model_set = True
+                else:
+                    new_lines.append(line)
+            if not model_set:
+                new_lines.append(f"GEMINI_MODEL={clean_name}\n")
+            with open(env_path, "w", encoding="utf-8") as f:
+                f.writelines(new_lines)
+        except Exception as e:
+            import logging
+            logging.getLogger("config.settings").warning("Could not write GEMINI_MODEL to .env: %s", e)
+    return True
+
 # ========================================================
 # Intent Schema Allowlist
 # ========================================================
