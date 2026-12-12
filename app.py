@@ -423,7 +423,7 @@ def clear_memory():
 
 
 if __name__ == "__main__":
-    port = 5000
+    port = int(os.environ.get("PORT", 5000))
     print(f"[Jarvis HUD] Starting Web Assistant on http://localhost:{port}")
     app.run(host="0.0.0.0", port=port, debug=False)
 

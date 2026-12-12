@@ -1,3 +1,13 @@
+---
+title: JARVIS & FRIDAY 2.0
+emoji: 🌌
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 🌌 JARVIS & FRIDAY 2.0 — Desktop AI Assistant
 
 An advanced, cyberpunk-themed desktop AI assistant featuring bilingual conversational AI (English & Hindi), ultra-low-latency neural speech (<0.8s), factual knowledge retrieval, system telemetry, and a 100% free universal music & audio streaming engine.

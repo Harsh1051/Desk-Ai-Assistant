@@ -941,11 +941,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 appendMessage(voiceSettings.gender === 'female' ? 'FRIDAY' : 'JARVIS', data.response, false, data.data);
                 speakText(data.response);
 
-                // If action was music, update player
+                // If action was music, update player; if web navigation, open in browser tab
                 if (data.action === 'music_stream' && data.data && data.data.stream_url) {
                     playDynamicStream(data.data);
                 } else if (data.action === 'music' && data.data && data.data.song) {
                     playLocalSong(data.data.song);
+                } else if (data.action === 'web' && data.data && data.data.url) {
+                    window.open(data.data.url, '_blank', 'noopener,noreferrer');
                 }
             } else {
                 appendMessage(voiceSettings.gender === 'female' ? 'FRIDAY' : 'JARVIS', data.error || 'Failed to process command.', false);
