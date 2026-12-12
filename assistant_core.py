@@ -503,6 +503,9 @@ class AssistantCore:
             return None
 
     def _init_tts(self):
+        if sys.platform != "win32":
+            self.engine = None
+            return
         try:
             self.engine = pyttsx3.init('sapi5')
             voices = self.engine.getProperty('voices')
@@ -515,7 +518,7 @@ class AssistantCore:
 
     def speak(self, text):
         """Converts text to speech if voice is enabled."""
-        if not self.voice_enabled or not text:
+        if not self.voice_enabled or not text or sys.platform != "win32":
             return
         
         def _speak_thread():
@@ -595,6 +598,9 @@ class AssistantCore:
             if matches:
                 target_song = matches[0]
 
+        if sys.platform != "win32" or not hasattr(os, "startfile"):
+            return self.get_offline_local_track(song_name)
+
         file_path = os.path.join(self.songs_dir, target_song)
         try:
             os.startfile(file_path)
@@ -648,6 +654,8 @@ class AssistantCore:
 
     def capture_screenshot(self):
         """Captures desktop screen and returns the saved image path for HUD preview."""
+        if sys.platform != "win32":
+            return {"success": False, "error": "Screenshot capture is only available when running locally on a desktop."}
         try:
             screenshots_dir = os.path.join(BASE_DIR, "static", "screenshots")
             os.makedirs(screenshots_dir, exist_ok=True)
@@ -675,8 +683,24 @@ class AssistantCore:
         except Exception as e:
             return {"success": False, "error": f"Screenshot error: {str(e)}"}
 
+    def _launch_windows_app(self, command, app_name, is_female=False, lang="en"):
+        """Launches a Windows desktop app locally, or returns a clear message on cloud servers."""
+        if sys.platform != "win32":
+            return f"{app_name} cannot be launched on a remote cloud server. Run JARVIS locally on Windows to control desktop apps."
+        os.system(command)
+        if is_female:
+            return f"Launching {app_name}." if lang != "hi" else f"{app_name} शुरू कर रही हूँ।"
+        return f"Launching {app_name} for you, Sir." if lang != "hi" else f"आपके लिए {app_name} खोल रहा हूँ।"
+
+    def _open_website_url(self, url):
+        """Opens a website on the local desktop when running locally; cloud UI handles browser opening."""
+        if sys.platform == "win32":
+            webbrowser.open(url)
+
     def adjust_system_volume(self, action="up"):
         """Adjusts Windows master volume (100% offline)."""
+        if sys.platform != "win32":
+            return {"success": False, "message": "System volume control is only available when running locally on Windows."}
         try:
             if action == "mute":
                 os.system("powershell -Command \"(New-Object -ComObject WScript.Shell).SendKeys([char]173)\"")
@@ -1153,7 +1177,8 @@ class AssistantCore:
         memory = psutil.virtual_memory()
         
         try:
-            disk = psutil.disk_usage('C:\\')
+            disk_root = 'C:\\' if sys.platform == 'win32' else '/'
+            disk = psutil.disk_usage(disk_root)
             disk_percent = disk.percent
             disk_free_gb = round(disk.free / (1024**3), 2)
         except Exception:
@@ -1626,12 +1651,8 @@ class AssistantCore:
         if intent == "OPEN_APPLICATION":
             if target and target in SUPPORTED_APPLICATIONS:
                 app_info = SUPPORTED_APPLICATIONS[target]
-                os.system(app_info["command"])
                 app_name = app_info["name"]
-                if is_female:
-                    response_text = f"Launching {app_name}." if lang != "hi" else f"{app_name} शुरू कर रही हूँ।"
-                else:
-                    response_text = f"Launching {app_name} for you, Sir." if lang != "hi" else f"आपके लिए {app_name} खोल रहा हूँ।"
+                response_text = self._launch_windows_app(app_info["command"], app_name, is_female=is_female, lang=lang)
                 return "app_launch", response_text, {"app": app_name}
             return None
 
@@ -1639,7 +1660,7 @@ class AssistantCore:
         elif intent == "OPEN_WEBSITE":
             if target and target in SUPPORTED_WEBSITES:
                 site_info = SUPPORTED_WEBSITES[target]
-                webbrowser.open(site_info["url"])
+                self._open_website_url(site_info["url"])
                 site_name = site_info["name"]
                 if is_female:
                     response_text = f"Opening {site_name} for you."
@@ -1703,8 +1724,10 @@ class AssistantCore:
         elif intent == "SYSTEM_VOLUME":
             action = params.get("action", "up")
             if action in ("up", "down", "mute"):
-                self.adjust_system_volume(action)
-                if action == "up":
+                vol_res = self.adjust_system_volume(action)
+                if not vol_res.get("success"):
+                    response_text = vol_res.get("message") or vol_res.get("error") or "Could not adjust system volume."
+                elif action == "up":
                     response_text = "Master volume increased."
                 elif action == "down":
                     response_text = "Master volume decreased."
@@ -1723,12 +1746,15 @@ class AssistantCore:
         elif intent == "SYSTEM_CONTROL":
             action = params.get("action", "lock")
             if action == "lock":
-                try:
-                    import ctypes
-                    ctypes.windll.user32.LockWorkStation()
-                    response_text = "Workstation locked successfully."
-                except Exception as e:
-                    response_text = f"Could not lock workstation: {e}"
+                if sys.platform != "win32":
+                    response_text = "Workstation lock is only available when running locally on Windows."
+                else:
+                    try:
+                        import ctypes
+                        ctypes.windll.user32.LockWorkStation()
+                        response_text = "Workstation locked successfully."
+                    except Exception as e:
+                        response_text = f"Could not lock workstation: {e}"
                 return "system_control", response_text, {"action": "lock"}
             return None
 
@@ -1923,31 +1949,34 @@ class AssistantCore:
         # 0.4 Master Volume Control (100% Offline)
         elif any(k in q for k in ["volume up", "increase volume", "sound up", "आवाज़ बढ़ाओ", "वॉल्यूम बढ़ाओ"]):
             action_type = "system_volume"
-            self.adjust_system_volume("up")
-            response_text = "Master volume increased."
+            vol_res = self.adjust_system_volume("up")
+            response_text = "Master volume increased." if vol_res.get("success") else vol_res.get("message", "Volume control unavailable.")
             extra_data = {"action": "volume_up"}
 
         elif any(k in q for k in ["volume down", "decrease volume", "sound down", "आवाज़ कम करो", "वॉल्यूम कम करो"]):
             action_type = "system_volume"
-            self.adjust_system_volume("down")
-            response_text = "Master volume decreased."
+            vol_res = self.adjust_system_volume("down")
+            response_text = "Master volume decreased." if vol_res.get("success") else vol_res.get("message", "Volume control unavailable.")
             extra_data = {"action": "volume_down"}
 
         elif any(k in q for k in ["mute volume", "mute sound", "mute", "unmute", "म्यूट करो"]):
             action_type = "system_volume"
-            self.adjust_system_volume("mute")
-            response_text = "Master volume mute toggled."
+            vol_res = self.adjust_system_volume("mute")
+            response_text = "Master volume mute toggled." if vol_res.get("success") else vol_res.get("message", "Volume control unavailable.")
             extra_data = {"action": "volume_mute"}
 
         # 0.5 Workstation Lock (100% Offline)
         elif any(k in q for k in ["lock screen", "lock pc", "lock computer", "स्क्रीन लॉक करो"]):
             action_type = "system_control"
-            try:
-                import ctypes
-                ctypes.windll.user32.LockWorkStation()
-                response_text = "Workstation locked successfully."
-            except Exception as e:
-                response_text = f"Could not lock workstation: {e}"
+            if sys.platform != "win32":
+                response_text = "Workstation lock is only available when running locally on Windows."
+            else:
+                try:
+                    import ctypes
+                    ctypes.windll.user32.LockWorkStation()
+                    response_text = "Workstation locked successfully."
+                except Exception as e:
+                    response_text = f"Could not lock workstation: {e}"
             extra_data = {"action": "lock"}
 
         # 0.6 Unit Conversions (100% Offline)
@@ -1961,74 +1990,62 @@ class AssistantCore:
         # 0.7 Local Application Launchers (100% Offline)
         elif re.search(r'\b(open notepad|launch notepad|notepad|नोटपैड)\b', q):
             action_type = "app_launch"
-            os.system("start notepad.exe")
-            response_text = "Launching Notepad for you, Sir." if not is_female else "Launching Notepad."
+            response_text = self._launch_windows_app("start notepad.exe", "Notepad", is_female=is_female, lang=lang)
             extra_data = {"app": "Notepad"}
 
         elif re.search(r'\b(open calculator|launch calculator|calculator|calc|कैलकुलेटर)\b', q):
             action_type = "app_launch"
-            os.system("start calc.exe")
-            response_text = "Opening Calculator."
+            response_text = self._launch_windows_app("start calc.exe", "Calculator", is_female=is_female, lang=lang)
             extra_data = {"app": "Calculator"}
 
         elif re.search(r'\b(open cmd|launch cmd|open command prompt|command prompt|cmd|कमांड प्रॉम्प्ट|टर्मिनल)\b', q):
             action_type = "app_launch"
-            os.system("start cmd.exe")
-            response_text = "Opening Command Prompt terminal."
+            response_text = self._launch_windows_app("start cmd.exe", "Command Prompt", is_female=is_female, lang=lang)
             extra_data = {"app": "Command Prompt"}
 
         elif re.search(r'\b(open powershell|launch powershell|powershell)\b', q):
             action_type = "app_launch"
-            os.system("start powershell.exe")
-            response_text = "Opening PowerShell environment."
+            response_text = self._launch_windows_app("start powershell.exe", "PowerShell", is_female=is_female, lang=lang)
             extra_data = {"app": "PowerShell"}
 
         elif re.search(r'\b(open paint|launch paint|paint|mspaint|पेंट)\b', q):
             action_type = "app_launch"
-            os.system("start mspaint.exe")
-            response_text = "Opening MS Paint studio."
+            response_text = self._launch_windows_app("start mspaint.exe", "MS Paint", is_female=is_female, lang=lang)
             extra_data = {"app": "MS Paint"}
 
         elif re.search(r'\b(open explorer|open file explorer|file explorer|open files|this pc|माय कंप्यूटर|फाइल एक्सप्लोरर)\b', q):
             action_type = "app_launch"
-            os.system("start explorer.exe")
-            response_text = "Opening File Explorer."
+            response_text = self._launch_windows_app("start explorer.exe", "File Explorer", is_female=is_female, lang=lang)
             extra_data = {"app": "File Explorer"}
 
         elif re.search(r'\b(open task manager|task manager|taskmgr|टास्क मैनेजर)\b', q):
             action_type = "app_launch"
-            os.system("start taskmgr.exe")
-            response_text = "Opening Task Manager diagnostics."
+            response_text = self._launch_windows_app("start taskmgr.exe", "Task Manager", is_female=is_female, lang=lang)
             extra_data = {"app": "Task Manager"}
 
         elif re.search(r'\b(open control panel|control panel|कंट्रोल पैनल)\b', q):
             action_type = "app_launch"
-            os.system("start control.exe")
-            response_text = "Opening Windows Control Panel."
+            response_text = self._launch_windows_app("start control.exe", "Control Panel", is_female=is_female, lang=lang)
             extra_data = {"app": "Control Panel"}
 
         elif re.search(r'\b(open camera|launch camera|camera|start camera|कैमरा)\b', q):
             action_type = "app_launch"
-            os.system("start microsoft.windows.camera:")
-            response_text = "Launching system Camera."
+            response_text = self._launch_windows_app("start microsoft.windows.camera:", "Camera", is_female=is_female, lang=lang)
             extra_data = {"app": "Camera"}
 
         elif re.search(r'\b(open settings|open windows settings|windows settings|सेटिंग्स)\b', q):
             action_type = "app_launch"
-            os.system("start ms-settings:")
-            response_text = "Opening Windows Settings."
+            response_text = self._launch_windows_app("start ms-settings:", "Settings", is_female=is_female, lang=lang)
             extra_data = {"app": "Settings"}
 
         elif re.search(r'\b(open vlc|launch vlc|vlc)\b', q):
             action_type = "app_launch"
-            os.system("start vlc")
-            response_text = "Launching VLC Media Player."
+            response_text = self._launch_windows_app("start vlc", "VLC", is_female=is_female, lang=lang)
             extra_data = {"app": "VLC"}
 
         elif re.search(r'\b(open chrome|launch chrome|google chrome|ब्राउज़र)\b', q):
             action_type = "app_launch"
-            os.system("start chrome")
-            response_text = "Launching Google Chrome browser."
+            response_text = self._launch_windows_app("start chrome", "Google Chrome", is_female=is_female, lang=lang)
             extra_data = {"app": "Google Chrome"}
 
         # 1. Direct Wikipedia Command
@@ -2048,25 +2065,25 @@ class AssistantCore:
         # 2. Web Navigation (Online)
         elif 'open youtube' in q:
             action_type = "web"
-            webbrowser.open("https://www.youtube.com")
+            self._open_website_url("https://www.youtube.com")
             response_text = "Opening YouTube for you, Sir." if not is_female else "Opening YouTube for you."
             extra_data = {"url": "https://www.youtube.com", "name": "YouTube"}
 
         elif 'open google' in q:
             action_type = "web"
-            webbrowser.open("https://www.google.com")
+            self._open_website_url("https://www.google.com")
             response_text = "Opening Google."
             extra_data = {"url": "https://www.google.com", "name": "Google"}
 
         elif 'open stackoverflow' in q or 'open stack overflow' in q:
             action_type = "web"
-            webbrowser.open("https://stackoverflow.com")
+            self._open_website_url("https://stackoverflow.com")
             response_text = "Opening Stack Overflow."
             extra_data = {"url": "https://stackoverflow.com", "name": "Stack Overflow"}
 
         elif 'open github' in q:
             action_type = "web"
-            webbrowser.open("https://github.com")
+            self._open_website_url("https://github.com")
             response_text = "Opening GitHub."
             extra_data = {"url": "https://github.com", "name": "GitHub"}
 

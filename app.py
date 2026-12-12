@@ -23,6 +23,12 @@ def favicon():
     return Response(status=204)
 
 
+@app.route("/healthz", methods=["GET"])
+def healthz():
+    """Lightweight health check endpoint for Render and cloud load balancers."""
+    return jsonify({"status": "ok"}), 200
+
+
 
 
 @app.route("/sw.js")
@@ -155,9 +161,6 @@ def tts_neural():
         return bytes(buf)
 
     try:
-        if not is_online():
-            return jsonify({"success": False, "offline": True, "error": "Offline Mode: Falling back to browser/local voice."}), 503
-
         audio_data = asyncio.run(_fetch())
         if audio_data:
             with _tts_cache_lock:
@@ -423,7 +426,7 @@ def clear_memory():
 
 
 if __name__ == "__main__":
-    port = 5000
+    port = int(os.environ.get("PORT", 5000))
     print(f"[Jarvis HUD] Starting Web Assistant on http://localhost:{port}")
     app.run(host="0.0.0.0", port=port, debug=False)
 
