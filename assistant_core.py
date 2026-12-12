@@ -598,6 +598,9 @@ class AssistantCore:
             if matches:
                 target_song = matches[0]
 
+        if sys.platform != "win32" or not hasattr(os, "startfile"):
+            return self.get_offline_local_track(song_name)
+
         file_path = os.path.join(self.songs_dir, target_song)
         try:
             os.startfile(file_path)
@@ -651,6 +654,8 @@ class AssistantCore:
 
     def capture_screenshot(self):
         """Captures desktop screen and returns the saved image path for HUD preview."""
+        if sys.platform != "win32":
+            return {"success": False, "error": "Screenshot capture is only available when running locally on a desktop."}
         try:
             screenshots_dir = os.path.join(BASE_DIR, "static", "screenshots")
             os.makedirs(screenshots_dir, exist_ok=True)
@@ -1172,7 +1177,8 @@ class AssistantCore:
         memory = psutil.virtual_memory()
         
         try:
-            disk = psutil.disk_usage('C:\\')
+            disk_root = 'C:\\' if sys.platform == 'win32' else '/'
+            disk = psutil.disk_usage(disk_root)
             disk_percent = disk.percent
             disk_free_gb = round(disk.free / (1024**3), 2)
         except Exception:
